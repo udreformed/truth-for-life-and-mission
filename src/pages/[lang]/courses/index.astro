@@ -106,10 +106,10 @@ const courses = [
     id: "gospel-booklet",
     title: lang === "th" ? "ข่าวประเสริฐและชีวิตคริสเตียนผ่าน 7 หัวข้อ" : lang === "ko" ? "7주제로 배우는 복음과 신앙생활" : "The Gospel and Christian Living in 7 Themes",
     description: lang === "th"
-      ? "การบรรยายสรุปเนื้อหาจากหนังสือเล่มเล็กของมิชชันนารี Yongjin Choi"
+      ? "หลักสูตรสั้นที่สรุปเนื้อหาจากหนังสือเล่มเล็กของมิชชันนารี Yongjin Choi เพื่อช่วยให้เข้าใจข่าวประเสริฐ ความเชื่อปฏิรูป และชีวิตคริสเตียนพื้นฐานอย่างเป็นลำดับ"
       : lang === "ko"
-        ? "갓플리징 소책자 내용을 요약하여 듣는 AI 해설"
-        : "A lecture summarizing the content of missionary Yongjin Choi’s booklets.",
+        ? "갓플리징 소책자의 핵심 내용을 7가지 주제로 정리한 강좌입니다. 복음, 개혁신앙, 성화, 선교와 같은 기초 주제를 차례로 배우도록 돕습니다."
+        : "A short course organized around seven themes from missionary Yongjin Choi’s booklets, helping learners understand the Gospel, Reformed faith, Christian growth, and mission step by step.",
     topics: bookletTopics[lang],
     selector: "topics",
     hidePlaylistButton: true,
@@ -121,7 +121,7 @@ const courses = [
   {
     id: "faith-basics",
     title: lang === "th" ? "พื้นฐานความเชื่อคริสเตียน | 36 บทเรียน" : lang === "ko" ? "기독교 신앙의 기초 | 36과" : "Foundations of the Christian Faith | 36 Lessons",
-    description: lang === "th" ? "หลักสูตรศาสนศาสตร์ระบบที่เรียนรู้จากพระคัมภีร์" : lang === "ko" ? "AI 해설을 통해 쉽게 배우는 조직신학 강좌 / 아래 학생용 교사용 교재를 다운받으세요" : "A systematic theology course learned through Scripture",
+    description: lang === "th" ? "หลักสูตรพื้นฐานที่เรียนคำสอนสำคัญของคริสเตียนจากพระคัมภีร์อย่างเป็นลำดับ เหมาะสำหรับผู้เชื่อใหม่ ชั้นเรียนสมาชิก และการอบรมสาวก" : lang === "ko" ? "성경을 따라 기독교 신앙의 기초 교리를 차근차근 배우는 36과 강좌입니다. 새신자 교육, 교회 등록 과정, 기초 교리 공부와 제자훈련에 활용할 수 있습니다." : "A 36-lesson course that walks through the foundational doctrines of the Christian faith from Scripture, suitable for new believers, membership classes, basic doctrine study, and discipleship.",
     list: lang === "ko" ? "PLNx9TEWJG-Kw" : "PLO59yy2hsXhs",
     totalVideos: lang === "ko" ? 2 : 36,
     lessonPicker: faithBasicsLessons[lang],
@@ -134,10 +134,10 @@ const courses = [
     id: "grudem-systematic-theology",
     title: lang === "th" ? "ศาสนศาสตร์ระบบของ Wayne Grudem | 57 บทเรียน" : lang === "ko" ? "웨인 그루뎀 조직신학 | 57강" : "Wayne Grudem’s Systematic Theology | 57 Lessons",
     description: lang === "th"
-      ? "วิดีโอคำบรรยายที่จัดทำด้วย NotebookLM โดยอ้างอิงเนื้อหาจากศาสนศาสตร์ระบบของ Wayne Grudem จะทยอยเพิ่มสัปดาห์ละหนึ่งตอน รวมทั้งหมด 57 บทเรียน เพื่อช่วยให้เรียนหลักคำสอนคริสเตียนอย่างเป็นลำดับ"
+      ? "หลักสูตรที่อ้างอิงเนื้อหาจากศาสนศาสตร์ระบบของ Wayne Grudem จะทยอยเพิ่มสัปดาห์ละหนึ่งตอน รวมทั้งหมด 57 บทเรียน เพื่อช่วยให้เรียนหลักคำสอนคริสเตียนอย่างเป็นลำดับ"
       : lang === "ko"
-        ? "웨인 그루뎀의 조직신학 내용을 기초로 NotebookLM을 활용해 만든 강좌입니다. 총 57강으로 구성되며, 매주 한 편씩 추가되어 기독교 교리를 성경의 큰 흐름 안에서 차근차근 배울 수 있도록 돕습니다."
-        : "A NotebookLM-assisted course based on Wayne Grudem’s systematic theology. The series will grow weekly toward 57 lessons, helping learners study Christian doctrine step by step within the broad flow of Scripture.",
+        ? "웨인 그루뎀의 조직신학 내용을 기초로 구성한 57강 강좌입니다. 매주 한 편씩 추가되며, 기독교 교리를 성경의 큰 흐름 안에서 차근차근 배울 수 있도록 돕습니다."
+        : "A 57-lesson course based on Wayne Grudem’s systematic theology. The series will grow weekly, helping learners study Christian doctrine step by step within the broad flow of Scripture.",
     list: lang === "ko" ? "PLA7MeIBGzUVw" : "PLMFOIOc6tVDI",
     latestPlaylist: true,
     thaiCourseHref: lang === "ko" ? "/th/courses/#grudem-systematic-theology" : undefined,
