@@ -122,8 +122,8 @@ const courses = [
     id: "faith-basics",
     title: lang === "th" ? "พื้นฐานความเชื่อคริสเตียน | 36 บทเรียน" : lang === "ko" ? "기독교 신앙의 기초 | 36과" : "Foundations of the Christian Faith | 36 Lessons",
     description: lang === "th" ? "หลักสูตรศาสนศาสตร์ระบบที่เรียนรู้จากพระคัมภีร์" : lang === "ko" ? "AI 해설을 통해 쉽게 배우는 조직신학 강좌 / 아래 학생용 교사용 교재를 다운받으세요" : "A systematic theology course learned through Scripture",
-    list: "PLO59yy2hsXhs",
-    totalVideos: 36,
+    list: lang === "ko" ? "PLNx9TEWJG-Kw" : "PLO59yy2hsXhs",
+    totalVideos: lang === "ko" ? 2 : 36,
     lessonPicker: faithBasicsLessons[lang],
     hidePlaylistButton: true,
     materials: [
@@ -149,7 +149,7 @@ const courses = [
 
 <SiteLayout lang={lang} current="courses" title={c.title} description={c.description}>
   <header class="page-heading container">
-    <p class="eyebrow">COURSES IN THAI</p>
+    <p class="eyebrow">AI-GUIDED COURSES</p>
     {lang === "th" && <h1>{c.title}</h1>}
   </header>
   <section class="container course-hub">
