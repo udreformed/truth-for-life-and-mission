@@ -232,11 +232,28 @@ function devotionalShareDescription(item: { summary?: string | null; body?: stri
   return `${preview} ... [Read more]`;
 }
 
+const siteIntro = {
+  "ko": {
+    "title": "복음 자료실 · Truth for Life and Mission",
+    "short": "성경과 복음 사역 자료",
+    "desc": "복음 소개 영상, 매일의 복음 묵상과 기도, 성경읽기 및 신앙교육 자료를 한곳에 모았습니다. 한국어·태국어·영어로 복음을 전하고 성도들을 양육하는 데 활용할 수 있습니다."
+  },
+  "th": {
+    "title": "คลังสื่อพระกิตติคุณ · Truth for Life and Mission",
+    "short": "สื่อพระคัมภีร์และพันธกิจพระกิตติคุณ",
+    "desc": "รวบรวมวิดีโอแนะนำพระกิตติคุณ บทใคร่ครวญและคำอธิษฐานประจำวัน รวมทั้งสื่ออ่านพระคัมภีร์และเสริมสร้างความเชื่อ มีเนื้อหาภาษาเกาหลี ไทย และอังกฤษสำหรับการประกาศพระกิตติคุณและการสร้างสาวก"
+  },
+  "en": {
+    "title": "Gospel Resources · Truth for Life and Mission",
+    "short": "Bible and gospel ministry resources",
+    "desc": "A collection of introductory gospel videos, daily gospel meditations and prayers, Bible reading resources, and Christian education materials. Korean, Thai, and English resources support evangelism and discipleship."
+  }
+}[lang];
 const featuredDevotional = devotionals[0];
-const homePageTitle = featuredDevotional ? devotionalShareTitle(featuredDevotional.title, selectedDevotionalDate) : undefined;
+const homePageTitle = featuredDevotional ? devotionalShareTitle(featuredDevotional.title, selectedDevotionalDate) : siteIntro.title;
 const homePageDescription = featuredDevotional
   ? devotionalShareDescription(featuredDevotional)
-  : undefined;
+  : siteIntro.desc;
 ---
 
 <SiteLayout lang={lang} current="home" title={homePageTitle} description={homePageDescription} socialImage={false}>
@@ -246,6 +263,7 @@ const homePageDescription = featuredDevotional
         <p class="eyebrow">{c.welcome}</p>
         <h1>{c.gospelTitle}</h1>
         <p>{c.gospelBody}</p>
+        <p class="site-introduction"><strong>{siteIntro.short}</strong><br />{siteIntro.desc}</p>
       </div>
       <div class="hero-video-share">
         <div id="gospel-video" class="video-frame">
