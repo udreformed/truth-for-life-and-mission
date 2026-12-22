@@ -167,7 +167,7 @@ window.addEventListener('hashchange',openHash);
 window.addEventListener('resize',()=>fitWordCards(topicPanel.querySelector('.wordbook-grid')));
 function display(rows){
   const section=document.createElement('section');section.className='wordbook-panel';
-  const h=document.createElement('h2');h.textContent='태국어 단어집';section.append(h);
+  const h=document.createElement('h2');h.textContent='태국어 단어집 · '+rows.length+'개';section.append(h);
   const scroll=document.createElement('div');scroll.className='wordbook-scroll';
   const grid=document.createElement('div');grid.className='wordbook-grid';
   for(const row of rows){
@@ -187,7 +187,7 @@ function display(rows){
   const myTicket=++ticket;topics.querySelectorAll('[data-topic]').forEach(b=>b.setAttribute('aria-pressed','false'));vbtn.setAttribute('aria-pressed','true');
   main.hidden=true;document.querySelector('.playerbar').hidden=true;topicPanel.hidden=false;
   topicPanel.textContent='단어집을 불러오는 중입니다.';
-  try{if(!wordRows){const r=await fetch('/gospel-meditations/wordbook-v1/words.json',{cache:'no-cache'});if(!r.ok)throw Error('wordbook');wordRows=await r.json();if(!Array.isArray(wordRows)||!wordRows.length)throw Error('wordbook data');}if(myTicket===ticket&&vbtn.getAttribute('aria-pressed')==='true'){display(wordRows);window.scrollTo(0,0);}}
+  try{const r=await fetch('/gospel-meditations/wordbook-v1/words.json',{cache:'no-cache'});if(!r.ok)throw Error('wordbook');const fresh=await r.json();if(!Array.isArray(fresh)||!fresh.length)throw Error('wordbook data');wordRows=fresh;if(myTicket===ticket&&vbtn.getAttribute('aria-pressed')==='true'){display(wordRows);window.scrollTo(0,0);}}
   catch{if(myTicket===ticket)topicPanel.textContent='단어집을 불러오지 못했습니다. 다시 눌러 주세요.';}
  };
 })();
