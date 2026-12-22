@@ -1062,15 +1062,6 @@ const audiobookPlaylists = [
     actionLabel: videoPlaylistAction
   },
   ...(koreanMissionaryGloryAudiobook ? [koreanMissionaryGloryAudiobook] : []),
-  ...graceAudiobookPlaylists.map((item) => ({
-    id: `grace-bannasan-${item.slug}`,
-    list: item.list,
-    video: item.video,
-    showLatest: true,
-    title: item.title[lang],
-    description: item.description[lang] + (lang === "ko" ? " (태국어 낭독)" : lang === "en" ? " (Thai audio.)" : ""),
-    actionLabel: videoPlaylistAction,
-  })),
   {
     id: "paul-washer-gospel-thai-audio",
     list: "PLT7MyT0j5721BAnWVr20tKnpGdVT1igal",
@@ -1083,6 +1074,15 @@ const audiobookPlaylists = [
         : "This book clearly explains the holiness of God, the reality of human sin, the need for repentance and faith, and the salvation found only in Jesus Christ. This is a Thai audio reading of the book. (Reader: Thanatip Sanguansak)",
     actionLabel: videoPlaylistAction
   },
+  ...graceAudiobookPlaylists.map((item) => ({
+    id: `grace-bannasan-${item.slug}`,
+    list: item.list,
+    video: item.video,
+    showLatest: true,
+    title: item.title[lang],
+    description: item.description[lang] + (lang === "ko" ? " (태국어 낭독)" : lang === "en" ? " (Thai audio.)" : ""),
+    actionLabel: videoPlaylistAction,
+  })),
 ] as const;
 const whyJesusPdfCopy = {
   th: {

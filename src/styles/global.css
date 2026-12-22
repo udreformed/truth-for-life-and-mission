@@ -439,6 +439,15 @@ html[lang="ko"] .video-feature-grid > div:first-child > p:not(.eyebrow) {
 .movie-thumbnail span { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 52px; height: 52px; color: #fff; border-radius: 50%; background: rgba(186, 26, 26, .92); transform: translate(-50%, -50%); }
 .video-playlist-hub { padding-bottom: 24px; }
 .video-playlist-list { display: grid; gap: 30px; }
+@media (min-width: 1024px) {
+  .audiobook-playlist-hub .video-playlist-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    align-items: start;
+  }
+  .audiobook-playlist-card { min-width: 0; }
+  .audiobook-playlist-card .video-action-row { flex-wrap: wrap; }
+}
 .video-playlist-card { padding: clamp(24px, 3vw, 30px); border: 1px solid rgba(23,63,53,.1); border-radius: 26px; background: linear-gradient(180deg, #fff, var(--surface-soft)); box-shadow: var(--shadow-soft); content-visibility: auto; contain-intrinsic-size: 520px; }
 .video-playlist-heading { max-width: 800px; margin-bottom: 22px; }
 .video-playlist-heading h2 { margin: 8px 0 10px; font-family: Georgia,"Noto Serif Thai",serif; font-size: clamp(25px,3.2vw,36px); font-weight: 550; line-height: 1.3; }
