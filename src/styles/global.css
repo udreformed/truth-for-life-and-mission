@@ -3266,8 +3266,8 @@ html[lang="th"] .course-lesson-grid .course-video-choice {
 .course-lesson-grid.unified-course-toc { grid-template-columns: minmax(0,1fr); list-style: none; padding: 0; gap: 8px; }
 .unified-course-toc[hidden] { display: none !important; }
 .course-series-card .course-lesson-picker { margin: 14px 0 0; padding: 0; }
-.course-toc-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.course-toc-toolbar .share-buttons { flex: 0 0 auto; padding: 0; margin: 0; border: 0; }
+.course-toc-toolbar { display: flex; flex-wrap: nowrap; align-items: stretch; gap: 6px; }
+.course-toc-toolbar .share-buttons { flex: 0 0 auto; padding: 0; margin: 0; border: 0; align-items: stretch; }
 .course-toc-toggle, .course-toc-toolbar .share-button, .course-toc-toolbar .course-inline-download {
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 30px; margin: 0; padding: 5px 9px; border-radius: 9px; font-size: 12px;
@@ -3275,6 +3275,8 @@ html[lang="th"] .course-lesson-grid .course-video-choice {
 }
 .course-toc-toggle { border: 0; background: var(--forest); color: #fff; cursor: pointer; font-family: inherit; }
 .course-toc-toggle:hover { background: var(--forest-2); }
+.course-toc-toggle, .course-toc-toolbar .course-inline-download { flex: 0 1 auto; min-width: 0; white-space: normal; overflow-wrap: anywhere; text-align: center; }
+.course-toc-toolbar .course-inline-download { margin-inline-start: auto; }
 @media (max-width: 768px) {
   .course-toc-toolbar { gap: 4px; flex-wrap: nowrap; align-items: stretch; }
   .course-toc-toolbar .share-buttons { align-items: stretch; flex: 0 0 auto; }
