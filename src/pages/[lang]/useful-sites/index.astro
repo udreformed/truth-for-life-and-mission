@@ -2,7 +2,7 @@
 import SiteLayout from "../../../layouts/SiteLayout.astro";
 import RecommendedSiteCard from "../../../components/RecommendedSiteCard.astro";
 import ShareButtons from "../../../components/ShareButtons.astro";
-import { copy, isLanguage } from "../../../lib/i18n";
+import { isLanguage } from "../../../lib/i18n";
 
 const { lang } = Astro.params;
 if (!isLanguage(lang)) return Astro.redirect("/th/useful-sites/");
@@ -111,13 +111,6 @@ const pageCopy = {
 } as const;
 
 const t = pageCopy[lang];
-const nav = copy[lang].nav;
-const librarySubnav = {
-  th: { books: "หนังสือฟรี", pdf: "เอกสาร PDF", video: "สื่อวิดีโอ", audiobook: "หนังสือเสียง", article: "บทความ" },
-  ko: { books: "무료도서", pdf: "PDF 자료", video: "영상자료", audiobook: "오디오북", article: "에세이" },
-  en: { books: "Free books", pdf: "PDF resources", video: "Video Resources", audiobook: "Audiobooks", article: "Articles" }
-} as const;
-const subnav = librarySubnav[lang];
 const commentaryUrl = lang === "ko" ? "https://bible-66-commentary.pages.dev" : "https://bible-66-commentary.pages.dev/?lang=th";
 const thaiChurchesUrl = "https://thaichurches.org/";
 const youversionUrl = lang === "th" ? "https://www.bible.com/th/app" : lang === "ko" ? "https://www.bible.com/ko/app" : "https://www.bible.com/app";
@@ -131,74 +124,13 @@ const theologyGlossaryUrl = lang === "th"
     : "https://theology-glossary-trilingual.thaigodpleasing.chatgpt.site/";
 ---
 
-<SiteLayout lang={lang} title={t.title} description={t.description} current="library">
+<SiteLayout lang={lang} title={t.title} description={t.description} current="usefulLinks">
   <header class="page-heading container">
     <p class="eyebrow">{lang === "ko" || lang === "th" ? "RECOMMEND SITE" : "Truth for Life and Mission"}</p>
     {lang !== "ko" && <h1>{t.title}</h1>}
   </header>
 
   <section class="container">
-    <nav class="filter-row library-filter-row" aria-label="Resource types" data-library-filter-row>
-      <a href={`/${lang}/library/?type=audiobook`}>{subnav.audiobook}</a>
-      <a href={`/${lang}/library/?type=book`}>{subnav.books}</a>
-      <a href={`/${lang}/library/?type=pdf`}>{subnav.pdf}</a>
-      <a href={`/${lang}/library/?type=video`}>{subnav.video}</a>
-      <a href={`/${lang}/library/?type=article`}>{subnav.article}</a>
-      <a class="active" href={`/${lang}/useful-sites/`}>{nav.usefulLinks}</a>
-    </nav>
-    <script is:inline>
-      (() => {
-        const stickyStateKey = "tflm-library-filter-sticky";
-        const filterRow = document.querySelector("[data-library-filter-row]");
-        if (!(filterRow instanceof HTMLElement)) return;
-
-        const updateLibraryFilterTop = () => {
-          const header = document.querySelector(".site-header");
-          if (header instanceof HTMLElement) {
-            const measured = header.getBoundingClientRect().height;
-            if (measured > 0) {
-              const headerHeight = Math.ceil(measured);
-              document.documentElement.style.setProperty("--library-filter-top", `${headerHeight}px`);
-              return headerHeight;
-            }
-          }
-          const raw = getComputedStyle(document.documentElement).getPropertyValue("--site-header-height");
-          const parsed = Number.parseFloat(raw);
-          const headerHeight = Number.isFinite(parsed) ? Math.ceil(parsed) : 62;
-          document.documentElement.style.setProperty("--library-filter-top", `${headerHeight}px`);
-          return headerHeight;
-        };
-
-        const scrollFilterToStickyPosition = () => {
-          const headerHeight = updateLibraryFilterTop();
-          const targetTop = filterRow.getBoundingClientRect().top + window.scrollY - headerHeight;
-          window.scrollTo({ top: Math.max(0, Math.round(targetTop)), behavior: "auto" });
-        };
-
-        const keepStickyStateWhenReached = () => {
-          const headerHeight = updateLibraryFilterTop();
-          if (filterRow.getBoundingClientRect().top <= headerHeight + 2) {
-            sessionStorage.setItem(stickyStateKey, "1");
-          }
-        };
-
-        updateLibraryFilterTop();
-        window.addEventListener("resize", updateLibraryFilterTop, { passive: true });
-        window.addEventListener("scroll", keepStickyStateWhenReached, { passive: true });
-
-        if (sessionStorage.getItem(stickyStateKey) === "1") {
-          requestAnimationFrame(() => requestAnimationFrame(scrollFilterToStickyPosition));
-          window.setTimeout(scrollFilterToStickyPosition, 120);
-          window.setTimeout(scrollFilterToStickyPosition, 420);
-        }
-
-        filterRow.querySelectorAll("a").forEach((link) => {
-          link.addEventListener("click", () => {
-            sessionStorage.setItem(stickyStateKey, "1");
-          });
-        });
-      })();
-    </script>
     <div class="external-site-list">
       <p class="useful-sites-intro">{t.description}</p>
       <div class="commentary-recommendation" id="bible-66-commentary">

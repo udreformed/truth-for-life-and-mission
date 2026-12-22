@@ -1,0 +1,5 @@
+---
+import { isLanguage } from "../../../lib/i18n";
+const lang = Astro.params.lang;
+return Astro.redirect(`/${isLanguage(lang) ? lang : "ko"}/bible-reading/`, 301);
+---

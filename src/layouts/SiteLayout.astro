@@ -110,12 +110,13 @@ const languageHref = (code: Language) => {
             <img class="brand-logo brand-logo-default" src="/site-logo-home-ui.png" alt="" width="66" height="66" loading="eager" decoding="async" />
             <img class="brand-logo brand-logo-active" src="/site-logo-home-ui.png" alt="" width="66" height="66" loading="eager" decoding="async" />
           </span>
+          <span class="brand-home-label">{t.nav.home}</span>
         </a>
 
         <nav class="main-nav" aria-label="Main navigation">
-          <a class:list={{ active: current === "courses" }} href={`/${lang}/courses/`}>{t.nav.courses}</a>
-          <a class:list={{ active: current === "bibleReading", "bible-reading-nav-link": true }} href={`/${lang}/bible-reading/`}>{t.nav.bibleReading}</a>
-          <a class:list={{ active: current === "library" }} href={`/${lang}/library/?type=audiobook`}>{t.nav.library}</a>
+          <a class:list={{ active: current === "courses" || current === "bibleReading", "learning-main-link": true }} href={`/${lang}/courses/`} aria-current={current === "courses" || current === "bibleReading" ? "page" : undefined}><span>{t.nav.courses}</span><span class="learning-menu-divider" aria-hidden="true">|</span><span>{t.nav.bibleReading}</span></a>
+          <a class:list={{ active: current === "library" }} href={`/${lang}/library/?type=audiobook`} aria-current={current === "library" ? "page" : undefined}>{t.nav.library}</a>
+          <a class:list={{ active: current === "usefulLinks", "standalone-recommend-link": true }} href={`/${lang}/useful-sites/`} aria-current={current === "usefulLinks" ? "page" : undefined}>{lang === "ko" ? "추천사이트" : t.nav.usefulLinks}</a>
         </nav>
 
         <div class="language-switch" aria-label="Language" data-language-menu>
@@ -135,6 +136,12 @@ const languageHref = (code: Language) => {
     </header>
 
     <main id="main">
+      {(current === "courses" || current === "bibleReading") && (
+        <nav class="container learning-subnav" aria-label={lang === "ko" ? "강좌와 성경통독" : lang === "th" ? "หลักสูตรและการอ่านพระคัมภีร์" : "Courses and Bible Reading"}>
+          <a href={`/${lang}/courses/`} class:list={{ active: current === "courses" }} aria-current={current === "courses" ? "page" : undefined}>{t.nav.courses}</a>
+          <a href={`/${lang}/bible-reading/`} class:list={{ active: current === "bibleReading" }} aria-current={current === "bibleReading" ? "page" : undefined}>{t.nav.bibleReading}</a>
+        </nav>
+      )}
       <slot />
     </main>
 
@@ -297,7 +304,7 @@ const languageHref = (code: Language) => {
           const clickedNavigationLink = event.target instanceof Element ? event.target.closest(".brand, .main-nav a") : null;
           if (clickedNavigationLink instanceof HTMLAnchorElement) {
             const href = clickedNavigationLink.getAttribute("href") || "";
-            const staysInLibraryArea = href.includes("/library/") || href.includes("/useful-sites/");
+            const staysInLibraryArea = href.includes("/library/");
             if (!staysInLibraryArea) {
               sessionStorage.removeItem(libraryStickyStateKey);
             }

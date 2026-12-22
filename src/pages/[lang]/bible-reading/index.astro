@@ -1,6 +1,5 @@
 ---
 import SiteLayout from "../../../layouts/SiteLayout.astro";
-import AnnualBibleReadingPanel from "../../../components/AnnualBibleReadingPanel.astro";
 import { isLanguage } from "../../../lib/i18n";
 import { getLocalizedReadingSummary } from "../../../lib/reading-summaries";
 import { getWeekdayReadingVideoId, weekdayReadingVideoIds } from "../../../lib/bible-reading-videos";
@@ -127,42 +126,6 @@ const pageCopy = {
 } as const;
 
 const c = pageCopy[lang];
-const readingPlanCopy = {
-  th: {
-    heading: "เลือกแผนอ่านพระคัมภีร์",
-    fortyFiveTitle: "อ่านพระคัมภีร์ 45 สัปดาห์",
-    fortyFiveDescription: "อ่านพระคัมภีร์ตามแผนรายสัปดาห์ พร้อมวิดีโอแนะนำและสรุปเนื้อหา",
-    fortyFiveAction: "เปิดแผน 45 สัปดาห์",
-    annualTitle: "อ่านพระคัมภีร์ 365 วัน",
-    annualDescription: "ตารางนี้วางแผนให้อ่านพระคัมภีร์เดิมและพระคัมภีร์ใหม่วันละประมาณ 15 นาที เพื่ออ่านพระคัมภีร์ครบทั้งเล่มภายในหนึ่งปี โดยอ่านตามวันที่กำหนด",
-    annualAction: "เปิดการอ่านตามวันที่",
-    thaiDownload: "ดาวน์โหลดตารางภาษาไทย",
-    koreanDownload: "ดาวน์โหลดตารางภาษาเกาหลี"
-  },
-  ko: {
-    heading: "성경통독 방법 선택",
-    fortyFiveTitle: "45주 성경통독",
-    fortyFiveDescription: "주간 본문 안내 영상과 요약을 따라 45주 동안 성경 전체를 읽습니다.",
-    fortyFiveAction: "45주 통독 보기",
-    annualTitle: "365일 성경읽기",
-    annualDescription: "365일 매일 약 15분 분량의 구약과 신약 본문을 읽으며 1년에 성경전체를 통독하도록 계획된 성경읽기표입니다.",
-    annualAction: "오늘 본문 영상으로 읽기",
-    thaiDownload: "태국어 진도표",
-    koreanDownload: "한국어 진도표"
-  },
-  en: {
-    heading: "Choose a Bible-reading plan",
-    fortyFiveTitle: "Read the Bible in 45 Weeks",
-    fortyFiveDescription: "Read the whole Bible in 45 weeks with weekly overview videos and passage summaries.",
-    fortyFiveAction: "Open the 45-week plan",
-    annualTitle: "365-Day Bible Reading",
-    annualDescription: "This schedule is designed to take you through the whole Bible in one year by reading about 15 minutes of Old and New Testament passages each day, following the calendar date.",
-    annualAction: "Open daily reading",
-    thaiDownload: "Download Thai schedule",
-    koreanDownload: "Download Korean schedule"
-  }
-} as const;
-const planCopy = readingPlanCopy[lang];
 const thaiReadingPlaylistId = "PLT7MyT0j5723CA6aYOLxezU0LIgYnfkCb";
 const koreanReadingPlaylistId = "PLqie1n1CWRFiN-DQTeZE_v6szPJrye9qH";
 const readingPlaylistId = lang === "ko" ? koreanReadingPlaylistId : thaiReadingPlaylistId;
@@ -328,9 +291,9 @@ const part = (type: Intl.DateTimeFormatPartTypes) => todayParts.find((item) => i
 const todayKey = `${part("year")}-${part("month")}-${part("day")}`;
 const isDateKey = (value: string | null) => !!value && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`));
 const requestPlan = Astro.url.searchParams.get("plan");
+if (requestPlan === "365") return Astro.redirect(`/${lang}/bible-reading/`, 302);
 const requestedDate = Astro.url.searchParams.get("date");
-const shouldUseDate = requestPlan === "365" && Astro.url.searchParams.get("useDate") === "1" && isDateKey(requestedDate);
-const dateKey = shouldUseDate ? requestedDate! : todayKey;
+const dateKey = isDateKey(requestedDate) ? requestedDate! : todayKey;
 const shiftDate = (value: string, offset: number) => {
   const shifted = new Date(`${value}T00:00:00Z`);
   shifted.setUTCDate(shifted.getUTCDate() + offset);
@@ -370,7 +333,6 @@ const activeSundayEmbed = activeSundayVideoId
   : `https://www.youtube-nocookie.com/embed/videoseries?list=${sundayOverviewPlaylistId}&index=${activeSundayVideoIndex}&rel=0`;
 const readingSummaryLang = lang === "en" ? "th" : lang;
 const activeReadingSummary = await getLocalizedReadingSummary(readingSummaryLang, activeWeek, activeDay);
-const selectedPlan = lang === "ko" && requestPlan === "365" ? "365" : "45";
 
 Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=86400");
 ---
@@ -383,14 +345,6 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300, s
   </header>
 
   <section class="container section bible-reading-page" style="padding-top:0">
-    {lang === "ko" && (
-      <nav class="reading-plan-tabs" aria-label="성경통독 방법 선택" data-reading-plan-tabs>
-        <a class:list={{ active: selectedPlan === "45" }} href="/ko/bible-reading/?plan=45" data-reading-plan-button="45" aria-pressed={selectedPlan === "45"}>45주 성경통독</a>
-        <a class:list={{ active: selectedPlan === "365" }} href="/ko/bible-reading/?plan=365" data-reading-plan-button="365" aria-pressed={selectedPlan === "365"}>365일 성경통독</a>
-      </nav>
-    )}
-
-    <div data-reading-plan-panel="45" hidden={lang === "ko" && selectedPlan !== "45"}>
     <section class="reading-today-panel" id="reading-45-week" aria-labelledby="reading-today-title">
       <div class="reading-today-header">
         <div>
@@ -482,27 +436,6 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300, s
         </div>
       </div>
     </section>
-    </div>
-
-    {lang === "ko" ? (
-      <div data-reading-plan-panel="365" hidden={selectedPlan !== "365"}>
-        <AnnualBibleReadingPanel requestedKey={dateKey} todayKey={todayKey} />
-      </div>
-    ) : (
-    <section class="annual-plan-card" id="annual-reading" aria-labelledby="annual-reading-title">
-      <div class="annual-plan-card-copy">
-        <p class="eyebrow">365 DAY</p>
-        <h2 id="annual-reading-title">{planCopy.annualTitle}</h2>
-        <p>{planCopy.annualDescription}</p>
-      </div>
-      <div class="annual-plan-card-actions">
-        <div class="annual-plan-download-row">
-          <a class="button secondary download-button" href="/downloads/bible-reading-365-schedule-ko.pdf" data-pdf-preview data-pdf-preview-title={planCopy.koreanDownload} download="bible-reading-365-schedule-ko.pdf">{planCopy.koreanDownload}</a>
-          <a class="button secondary download-button" href="/downloads/bible-reading-365-schedule-th.pdf" data-pdf-preview data-pdf-preview-title={planCopy.thaiDownload} download="bible-reading-365-schedule-th.pdf">{planCopy.thaiDownload}</a>
-        </div>
-      </div>
-    </section>
-    )}
 
     <section class="bible-reading-feature standalone-overview-feature" aria-labelledby="bible-overview-heading">
       <header class="bible-reading-copy bible-overview-heading">
@@ -600,69 +533,13 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300, s
     readingVideoPreparingDescription: c.readingVideoPreparingDescription,
     saveWeekLabel: c.saveWeek,
     savedWeekLabel: c.savedWeek,
-    hasCustomBaseWeek,
-    selectedPlan
+    hasCustomBaseWeek
   }}>
-    const readingPlanStorageKey = "truthForLifeMissionReadingPlan:ko";
-    const annualDateNavStorageKey = "truthForLifeMissionAnnualDateNav:ko";
-    if (lang === "ko") {
-      const currentUrl = new URL(window.location.href);
-      const isAnnualPlan = currentUrl.searchParams.get("plan") === "365";
-      const dateParam = currentUrl.searchParams.get("date");
-      const cameFromAnnualDateNav = sessionStorage.getItem(annualDateNavStorageKey) === "1";
-      sessionStorage.removeItem(annualDateNavStorageKey);
-      if (isAnnualPlan && dateParam && dateParam !== todayKey && !cameFromAnnualDateNav) {
-        currentUrl.searchParams.delete("date");
-        currentUrl.searchParams.delete("week");
-        window.location.replace(currentUrl.toString());
-      }
-    }
-    const activateReadingPlan = (plan, updateUrl = false) => {
-      if (lang !== "ko" || (plan !== "45" && plan !== "365")) return;
-      document.querySelectorAll("[data-reading-plan-panel]").forEach((panel) => {
-        if (!(panel instanceof HTMLElement)) return;
-        panel.hidden = panel.dataset.readingPlanPanel !== plan;
-      });
-      document.querySelectorAll("[data-reading-plan-button]").forEach((button) => {
-        const active = button.dataset.readingPlanButton === plan;
-        button.classList.toggle("active", active);
-        button.setAttribute("aria-pressed", String(active));
-      });
-      localStorage.setItem(readingPlanStorageKey, plan);
-      if (updateUrl) {
-        const url = new URL(window.location.href);
-        url.searchParams.set("plan", plan);
-        if (plan === "365") {
-          url.searchParams.delete("date");
-          url.searchParams.delete("week");
-          window.location.assign(url.toString());
-          return;
-        }
-        window.history.replaceState({}, "", url);
-      }
-    };
-
-    document.querySelectorAll("[data-annual-date-nav]").forEach((link) => {
-      link.addEventListener("click", () => {
-        sessionStorage.setItem(annualDateNavStorageKey, "1");
-      });
-    });
-
-    document.querySelectorAll("[data-reading-plan-button]").forEach((button) => {
-      button.addEventListener("click", (event) => {
-        const plan = button.dataset.readingPlanButton;
-        if (plan !== "45" && plan !== "365") return;
-        event.preventDefault();
-        activateReadingPlan(plan, true);
-      });
-    });
-
-    if (lang === "ko") {
-      const hasPlanInUrl = new URL(window.location.href).searchParams.has("plan");
-      const savedPlan = localStorage.getItem(readingPlanStorageKey);
-      activateReadingPlan(!hasPlanInUrl && (savedPlan === "45" || savedPlan === "365") ? savedPlan : selectedPlan);
-    }
-
+    // The 365-day route has been retired; do not restore old plan selections.
+    try {
+      localStorage.removeItem("truthForLifeMissionReadingPlan:ko");
+      sessionStorage.removeItem("truthForLifeMissionAnnualDateNav:ko");
+    } catch {}
     const savedWeekStorageKey = `truthForLifeMissionBibleReadingBaseWeek:${lang}`;
     const dateToUTC = (value) => new Date(`${value}T00:00:00Z`);
     const shiftDate = (value, offset) => {

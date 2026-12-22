@@ -4601,3 +4601,32 @@ html.modal-open body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Main navigation: Home, Courses | Bible Reading, Library, Recommended Sites. */
+.header-inner .main-nav { grid-template-columns: minmax(0, 1.65fr) minmax(0, .85fr) minmax(0, 1.05fr); }
+.brand { gap: 5px; color: var(--forest); }
+.brand.active, .brand:active { color: #fff; }
+.brand-home-label { font-size: 15px; line-height: 1.15; font-weight: 720; white-space: nowrap; }
+html[lang="th"] .brand-home-label { font-family: "Kanit", "Mitr", "Sarabun", sans-serif; font-weight: 500; }
+.main-nav a.learning-main-link { display: flex; flex-wrap: wrap; align-content: center; gap: 4px; text-align: center; line-height: 1.2; overflow: visible; }
+.learning-main-link > span { white-space: nowrap; }
+.learning-menu-divider { opacity: .7; }
+.main-nav a.standalone-recommend-link { text-align: center; white-space: normal; overflow-wrap: anywhere; }
+.learning-subnav { display: flex; gap: 8px; margin: 18px auto 0; }
+.learning-subnav a { display: grid; place-items: center; min-height: 36px; min-width: 128px; padding: 7px 15px; border: 1px solid var(--line); border-radius: 8px; color: var(--forest); background: #fff; font-size: 15px; font-weight: 700; text-align: center; }
+.learning-subnav a.active { color: #fff; background: var(--forest); border-color: var(--forest); }
+main > .learning-subnav + .page-heading { padding-top: 24px; padding-bottom: 22px; }
+@media (max-width: 580px) {
+  .header-inner { grid-template-columns: minmax(0, 1fr) repeat(3,minmax(0, 1fr)) 52px; }
+  .brand { gap: 2px; }
+  .brand-home-label { font-size: 10px; }
+  .brand-logo-stack { flex: 0 1 27px; width: 27px; height: 29px; }
+  .brand-logo-default, .brand-logo-active { width: 27px; height: 27px; }
+  .site-header.is-compact .brand-logo-stack { width: 25px; height: 27px; }
+  .site-header.is-compact .brand-logo-default, .site-header.is-compact .brand-logo-active { width: 25px; height: 25px; }
+  html[lang] .main-nav .learning-main-link { padding-inline: 2px; gap: 2px; font-size: 10.5px; letter-spacing: -.055em; }
+  html[lang] .main-nav .standalone-recommend-link { padding-inline: 2px; font-size: 11px; }
+  .learning-subnav { margin-top: 10px; gap: 6px; }
+  .learning-subnav a { flex: 1; min-width: 0; min-height: 34px; font-size: 13px; }
+  main > .learning-subnav + .page-heading { padding-top: 15px; padding-bottom: 16px; }
+}
