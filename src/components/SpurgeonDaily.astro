@@ -2,6 +2,7 @@
 import en from "../lib/spurgeon-en-modern.json";
 import ko from "../lib/spurgeon-ko.json";
 import th from "../lib/spurgeon-th.json";
+import editorialNotes from "../lib/spurgeon-editor-notes.json";
 interface Props { lang: "ko"|"en"|"th"; date: string; devotionalDate: string; }
 const {lang,date,devotionalDate}=Astro.props;
 const labels={
@@ -11,6 +12,8 @@ const labels={
 }[lang];
 const sources={en,ko,th} as unknown as Record<string,Record<string,string[]>>;
 const key=date.slice(5);
+const notes=editorialNotes as Record<string,Record<string,string>>;
+const noteLabel={ko:"편집자주",en:"Editor’s note",th:"หมายเหตุบรรณาธิการ"}[lang];
 const dateLabel=new Intl.DateTimeFormat(lang==="ko"?"ko-KR":lang==="th"?"th-TH":"en-US",{timeZone:"Asia/Bangkok",month:"long",day:"numeric"}).format(new Date(date+"T00:00:00+07:00"));
 const shift=(n:number)=> {const d=new Date(date+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10)};
 const url=(d?:string,l=lang)=> `/${l}/?date=${devotionalDate}${d?"&spurgeonDate="+d:""}#spurgeon-daily`;
@@ -29,7 +32,8 @@ const sourceLink=(period:string)=>`https://www.ccel.org/s/spurgeon/morn_eve/morn
       <article class="today-card spurgeon-card">
         <h3>{labels[period]}</h3>
         {body ? <><blockquote>{body[0].replace(" --"," · ")}</blockquote>
-          {body.slice(1).map(p=><p class="spurgeon-paragraph">{p}</p>)}</> :
+          {body.slice(1).map(p=><p class="spurgeon-paragraph">{p}</p>)}
+          {notes[key+"-"+period]?.[lang] && <aside class="spurgeon-note"><strong>{noteLabel}:</strong> {notes[key+"-"+period][lang]}</aside>}</> :
         <><p class="spurgeon-pending">{labels.pending}</p><a href={modern?url(date,"en"):sourceLink(period)} target={modern?undefined:"_blank"} rel={modern?undefined:"noopener noreferrer"}>{labels.original} →</a></>}
       </article>
     ))}
@@ -50,6 +54,7 @@ const sourceLink=(period:string)=>`https://www.ccel.org/s/spurgeon/morn_eve/morn
 .spurgeon-card blockquote{margin:0 0 18px;padding:4px 0 4px 12px;border-left:3px solid var(--gold);font-size:16px;color:var(--muted);line-height:1.65}
 .spurgeon-paragraph{font-size:16px;line-height:1.85;color:var(--ink);white-space:pre-line;margin:0 0 1em;overflow-wrap:break-word}
 .spurgeon-paragraph:last-child{margin-bottom:0}
+.spurgeon-note{margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:13px;line-height:1.6;color:var(--muted)}
 .spurgeon-pending{font-size:15px;color:var(--muted)}
 .spurgeon-source{font-size:12px;color:var(--muted);margin:12px 0 0}
 .spurgeon-source a{text-decoration:underline}
