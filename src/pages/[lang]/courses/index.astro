@@ -12,9 +12,9 @@ const lang = langParam;
 Astro.response.headers.set("Cache-Control", "no-cache, max-age=0, must-revalidate");
 const storedCourses = await listPublishedResources(lang, { type: "course", limit: 24 });
 const pageCopy = {
-  th: { title: "หลักสูตร", description: "เรียนอย่างเป็นขั้นตอนผ่านวิดีโอ YouTube ภายในเว็บไซต์ และดาวน์โหลดเอกสารประกอบได้ทันที", download: "ดาวน์โหลด PDF", playlistAction: "ดูเพลย์ลิสต์", more: "หลักสูตรเพิ่มเติม", chooseLesson: "เลือกบทเรียน", chooseLesson36: "คลิกเพื่อเลือกชมบทเรียน", preparing: "กำลังจัดทำ" },
-  ko: { title: "강좌", description: "각 강좌의 유튜브 영상을 사이트 안에서 시청하고 바로 아래에서 강의 자료를 내려받을 수 있습니다.", download: "PDF 다운로드", playlistAction: "재생목록 보기", more: "추가 강좌", chooseLesson: "강좌 선택", chooseLesson36: "클릭하여 하나를 선택하세요", preparing: "준비 중" },
-  en: { title: "Courses", description: "Watch each YouTube course inside the site and download its supporting materials directly below.", download: "Download PDF", playlistAction: "View playlist", more: "More courses", chooseLesson: "Choose a lesson", chooseLesson36: "Click to choose a lesson", preparing: "Coming soon" }
+  th: { title: "หลักสูตร", description: "เรียนอย่างเป็นขั้นตอนผ่านวิดีโอ YouTube ภายในเว็บไซต์ และดาวน์โหลดเอกสารประกอบได้ทันที", download: "ดาวน์โหลด PDF", more: "หลักสูตรเพิ่มเติม", chooseLesson: "เลือกบทเรียน", chooseLesson36: "คลิกเพื่อเลือกชมบทเรียน", preparing: "กำลังจัดทำ" },
+  ko: { title: "강좌", description: "각 강좌의 유튜브 영상을 사이트 안에서 시청하고 바로 아래에서 강의 자료를 내려받을 수 있습니다.", download: "PDF 다운로드", more: "추가 강좌", chooseLesson: "강좌 선택", chooseLesson36: "클릭하여 하나를 선택하세요", preparing: "준비 중" },
+  en: { title: "Courses", description: "Watch each YouTube course inside the site and download its supporting materials directly below.", download: "Download PDF", more: "More courses", chooseLesson: "Choose a lesson", chooseLesson36: "Click to choose a lesson", preparing: "Coming soon" }
 } as const;
 const c = pageCopy[lang];
 const bookletTopics = {
@@ -101,7 +101,6 @@ const courses = [
     video: lang === "ko" ? "FPQKy06-k74" : "4K33B_5HMFY",
     list: lang === "ko" ? "PLbBTH9jxs4n4" : "PLfg_5UNrDEFo",
     latestPlaylist: true,
-    thaiCourseHref: lang === "ko" ? "/th/courses/#gospel-renewed-life" : undefined,
     materials: []
   },
   {
@@ -114,7 +113,6 @@ const courses = [
         : "A short course organized around seven themes from missionary Yongjin Choi’s booklets, helping learners understand the Gospel, Reformed faith, Christian growth, and mission step by step.",
     topics: bookletTopics[lang],
     selector: "topics",
-    hidePlaylistButton: true,
     list: lang === "ko" ? "PLQfkvfFx6_tE" : "PLBIU2IwY7RrE",
     materials: [
       { label: lang === "th" ? "หนังสือประกอบการสอน PDF" : lang === "ko" ? "강의책자 PDF" : "Course Booklet PDF", href: `/${lang}/library/?type=book#what-is-the-gospel-booklet-series`, linkOnly: true, downloadStyle: true }
@@ -127,7 +125,6 @@ const courses = [
     list: lang === "ko" ? "PLNx9TEWJG-Kw" : "PLO59yy2hsXhs",
     totalVideos: 36,
     lessonPicker: faithBasicsLessons[lang],
-    hidePlaylistButton: true,
     materials: [
       { label: lang === "th" ? "หนังสือประกอบการสอน PDF" : lang === "ko" ? "강의책자 PDF" : "Course Booklet PDF", href: `/${lang}/library/?type=book#faith-basics-36-book`, linkOnly: true, downloadStyle: true }
     ]
@@ -142,8 +139,6 @@ const courses = [
         : "A 57-lesson course based on Wayne Grudem’s systematic theology. The series will grow weekly, helping learners study Christian doctrine step by step within the broad flow of Scripture.",
     list: lang === "ko" ? "PLA7MeIBGzUVw" : "PLMFOIOc6tVDI",
     latestPlaylist: true,
-    thaiCourseHref: lang === "ko" ? "/th/courses/#grudem-systematic-theology" : undefined,
-    thaiCourseLabel: "태국어로 보기",
     materials: []
   }
 ];
@@ -168,10 +163,18 @@ const courses = [
           <article class="course-series-card" id={course.id}>
             <div class="course-series-heading"><span class="type-pill">YouTube Playlist</span><h2>{course.title}</h2>{course.description && <p>{course.description}</p>}</div>
             <div class="video-frame"><iframe id={`course-player-${course.id}`} class:list={{ "random-course-player": !isSelectableCourse && !isLatestPlaylistCourse, "latest-course-player": isLatestPlaylistCourse, "selectable-course-player": isSelectableCourse }} data-playlist={course.list} data-course-id={course.id} data-total-videos={course.totalVideos ?? undefined} data-latest-playlist={isLatestPlaylistCourse ? "true" : undefined} src={playerUrl} title={course.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
-            {lectureToc?.length > 0 && (
-              <details class="course-lesson-picker">
-                <summary><span>{c.chooseLesson36}</span></summary>
-                <ul class="course-lesson-grid unified-course-toc" aria-label={c.chooseLesson}>
+            <div class="course-lesson-picker">
+              <div class="course-toc-toolbar">
+                {lectureToc?.length > 0 && (
+                  <button type="button" class="course-toc-toggle" aria-expanded="false" aria-controls={`course-toc-${course.id}`} data-course-toc-toggle>{c.chooseLesson36}</button>
+                )}
+                <ShareButtons lang={lang} url={`https://www.youtube.com/playlist?list=${course.list}`} title={course.title} />
+                {course.materials.map((material) => (
+                  <a class:list={["button", "course-inline-download", { "download-button": !("linkOnly" in material && material.linkOnly) || ("downloadStyle" in material && material.downloadStyle), secondary: ("linkOnly" in material && material.linkOnly) && !("downloadStyle" in material && material.downloadStyle) }]} href={material.href} download={"linkOnly" in material && material.linkOnly ? undefined : true}>{"linkOnly" in material && material.linkOnly ? material.label : `${c.download} · ${material.label}`}</a>
+                ))}
+              </div>
+              {lectureToc?.length > 0 && (
+                <ul id={`course-toc-${course.id}`} class="course-lesson-grid unified-course-toc" aria-label={c.chooseLesson} hidden>
                   {lectureToc.map((lesson) => (
                     <li>{lesson.video && lesson.index !== undefined
                       ? <a class="course-video-choice" href={`https://www.youtube.com/watch?v=${lesson.video}&list=${course.list}`} target="_blank" rel="noopener noreferrer" data-course-target={course.id} data-video-index={lesson.index} data-video-id={lesson.video}>{lesson.title}</a>
@@ -179,15 +182,7 @@ const courses = [
                     </li>
                   ))}
                 </ul>
-              </details>
-            )}
-            <div class="course-youtube-actions video-action-row">
-              {course.materials.length > 0 && course.materials.map((material) => (
-                <a class:list={["button", "course-inline-download", { "download-button": !("linkOnly" in material && material.linkOnly) || ("downloadStyle" in material && material.downloadStyle), secondary: ("linkOnly" in material && material.linkOnly) && !("downloadStyle" in material && material.downloadStyle) }]} href={material.href} download={"linkOnly" in material && material.linkOnly ? undefined : true}>{"linkOnly" in material && material.linkOnly ? material.label : `${c.download} · ${material.label}`}</a>
-              ))}
-              {course.thaiCourseHref && <a class="button secondary playlist-link-button" href={course.thaiCourseHref}>{course.thaiCourseLabel ?? "태국어로 듣기"}</a>}
-              {!course.hidePlaylistButton && <a class="button secondary playlist-link-button course-playlist-button" href={`https://www.youtube.com/playlist?list=${course.list}`} target="_blank" rel="noopener noreferrer" data-course-playlist-link>{c.playlistAction} <span class="playlist-external-mark" aria-hidden="true">↗</span></a>}
-              <ShareButtons lang={lang} url={`https://www.youtube.com/playlist?list=${course.list}`} title={course.title} />
+              )}
             </div>
           </article>
         );
@@ -231,9 +226,6 @@ const courses = [
       if (availableCount) {
         const randomIndex = Math.floor(Math.random() * availableCount);
         cuePlaylistIndex(player, playlistId, randomIndex);
-        const selectedVideoId = playlist[randomIndex];
-        const openLink = player.getIframe?.()?.closest("article")?.querySelector("[data-course-playlist-link]");
-        if (openLink && selectedVideoId) openLink.href = `https://www.youtube.com/watch?v=${selectedVideoId}&list=${playlistId}&index=${randomIndex + 1}`;
         return;
       }
       if (attempt < 12) window.setTimeout(() => randomizePlaylist(player, playlistId, fallbackCount, attempt + 1), 250);
@@ -257,9 +249,6 @@ const courses = [
       if (playlist.length) {
         const latestIndex = playlist.length - 1;
         cuePlaylistIndex(player, playlistId, latestIndex);
-        const selectedVideoId = playlist[latestIndex];
-        const openLink = player.getIframe?.()?.closest("article")?.querySelector("[data-course-playlist-link]");
-        if (openLink && selectedVideoId) openLink.href = `https://www.youtube.com/watch?v=${selectedVideoId}&list=${playlistId}&index=${latestIndex + 1}`;
         return;
       }
       if (attempt < 16) window.setTimeout(() => cueLatestPlaylistVideo(player, playlistId, attempt + 1), 250);
@@ -293,6 +282,15 @@ const courses = [
     };
 
     document.addEventListener("click", (event) => {
+      const toggle = event.target?.closest?.("[data-course-toc-toggle]");
+      if (toggle instanceof HTMLButtonElement) {
+        const toc = document.getElementById(toggle.getAttribute("aria-controls") || "");
+        if (toc) {
+          toc.hidden = !toc.hidden;
+          toggle.setAttribute("aria-expanded", String(!toc.hidden));
+        }
+        return;
+      }
       const button = event.target?.closest?.(".course-video-choice[data-course-target][data-video-index]");
       if (!button) return;
       const courseId = button.dataset.courseTarget;
