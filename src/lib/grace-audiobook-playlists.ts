@@ -31,21 +31,6 @@ export const graceAudiobookPlaylists = [
     }
   },
   {
-    "slug": "true-beauty",
-    "list": "PLONtsykLOVMg",
-    "video": "KP1nnIhZ8iw",
-    "title": {
-      "ko": "참된 아름다움",
-      "th": "ความงามที่แท้จริง",
-      "en": "True Beauty"
-    },
-    "description": {
-      "ko": "캐럴린 매해니와 니콜 휘태커가 외모를 평가하는 사회의 기준과 성경이 말하는 아름다움을 비교합니다.",
-      "th": "แคโรลีน มาฮานนีย์ และนิโคล วิทอะเคอร์ เปรียบเทียบมาตรฐานความงามของสังคมกับความงามที่พระคัมภีร์ให้คุณค่า",
-      "en": "Carolyn Mahaney and Nicole Whitacre contrast cultural expectations about appearance with the beauty Scripture values."
-    }
-  },
-  {
     "slug": "for-your-joy",
     "list": "PLCuqsBKMVbuw",
     "video": "76sZWsY4no0",
@@ -166,21 +151,6 @@ export const graceAudiobookPlaylists = [
     }
   },
   {
-    "slug": "church-questions",
-    "list": "PLJS3_Lp0n238",
-    "video": "ajZxfUgZgfI",
-    "title": {
-      "ko": "교회에 관한 질문들",
-      "th": "ชุดคำถามคริสตจักร",
-      "en": "9Marks Church Questions"
-    },
-    "description": {
-      "ko": "교회에 왜 참여해야 하는지부터 교회 생활의 실제 문제까지, 9Marks가 성경에 근거해 짧고 분명하게 답합니다.",
-      "th": "หนังสือเสียงชุด 9Marks ตอบคำถามจากพระคัมภีร์อย่างกระชับ ตั้งแต่เหตุผลที่ควรเข้าร่วมคริสตจักรไปจนถึงเรื่องต่าง ๆ ในชีวิตคริสตจักร",
-      "en": "The 9Marks series gives brief biblical answers to practical questions, from why we should join a church to how we live together in one."
-    }
-  },
-  {
     "slug": "john-tncv",
     "list": "PLHQSvr-Jwn0c",
     "video": "5uhy4Mrd_7A",
@@ -208,6 +178,96 @@ export const graceAudiobookPlaylists = [
       "ko": "에드워드 웰치가 타인의 인정과 평가에 매이는 마음을 살피고, 하나님을 경외하는 삶이 사람을 대하는 방식을 어떻게 바꾸는지 설명합니다.",
       "th": "เอ็ดเวิร์ด เวลช์ สำรวจความกลัวคำตัดสินและความต้องการการยอมรับจากคนอื่น แล้วชี้ว่าความยำเกรงพระเจ้าเปลี่ยนวิธีที่เราปฏิบัติต่อผู้อื่นได้อย่างไร",
       "en": "Edward Welch examines the fear of others and the need for approval, showing how the fear of God changes the way we relate to people."
+    }
+  },
+  {
+    "slug": "church-questions",
+    "list": "PLJS3_Lp0n238",
+    "video": "ajZxfUgZgfI",
+    "title": {
+      "ko": "교회에 관한 질문들",
+      "th": "ชุดคำถามคริสตจักร",
+      "en": "9Marks Church Questions"
+    },
+    "description": {
+      "ko": "교회에 왜 참여해야 하는지부터 교회 생활의 실제 문제까지, 9Marks가 성경에 근거해 짧고 분명하게 답합니다.",
+      "th": "หนังสือเสียงชุด 9Marks ตอบคำถามจากพระคัมภีร์อย่างกระชับ ตั้งแต่เหตุผลที่ควรเข้าร่วมคริสตจักรไปจนถึงเรื่องต่าง ๆ ในชีวิตคริสตจักร",
+      "en": "The 9Marks series gives brief biblical answers to practical questions, from why we should join a church to how we live together in one."
+    }
+  }
+] as const;
+
+export const churchQuestionBooks = [
+  {
+    "id": "ajZxfUgZgfI",
+    "title": {
+      "ko": "왜 교회에 가입해야 하나요?",
+      "th": "ทำไมฉันต้องเข้าร่วมคริสตจักร?",
+      "en": "Why Should I Join a Church?"
+    }
+  },
+  {
+    "id": "5DqHt_nPxwQ",
+    "title": {
+      "ko": "여성이 목사가 될 수 있나요?",
+      "th": "ผู้หญิงเป็นศิษยาภิบาลได้ไหม?",
+      "en": "Can Women Be Pastors?"
+    }
+  },
+  {
+    "id": "TDCD0vy5yvk",
+    "title": {
+      "ko": "지옥은 실제로 있나요?",
+      "th": "นรกมีจริงไหม?",
+      "en": "Is Hell Real?"
+    }
+  },
+  {
+    "id": "wjg2KSj67d4",
+    "title": {
+      "ko": "성찬은 왜 중요한가요?",
+      "th": "ทำไมพิธีมหาสนิทถึงสำคัญนัก?",
+      "en": "Why Is the Lord’s Supper So Important?"
+    }
+  },
+  {
+    "id": "eHGgr3pESms",
+    "title": {
+      "ko": "하나님은 정말 주권자이신가요?",
+      "th": "พระเจ้าทรงอำนาจอธิปไตยสูงสุดจริงหรือ?",
+      "en": "Is God Really Sovereign?"
+    }
+  },
+  {
+    "id": "HE-zDfHb7lE",
+    "title": {
+      "ko": "여성은 지역교회에서 어떻게 성장하나요?",
+      "th": "ผู้หญิงจะเติบโตในคริสตจักรท้องถิ่นได้อย่างไร?",
+      "en": "How Can Women Thrive in the Local Church?"
+    }
+  },
+  {
+    "id": "LayJj4wbYzg",
+    "title": {
+      "ko": "왜 세례를 받아야 하나요?",
+      "th": "ทำไมฉันต้องรับบัพติศมา?",
+      "en": "Why Should I Be Baptized?"
+    }
+  },
+  {
+    "id": "YGXMhClJKwM",
+    "title": {
+      "ko": "그리스도인이 된 후 무엇을 해야 하나요?",
+      "th": "ฉันต้องทำอะไรต่อไปเมื่อเป็นคริสเตียนแล้ว?",
+      "en": "What Should I Do Now That I’m a Christian?"
+    }
+  },
+  {
+    "id": "6CrhrgjRhS4",
+    "title": {
+      "ko": "구원받았다는 것을 어떻게 확신하나요?",
+      "th": "ฉันจะมั่นใจได้อย่างไรว่าฉันรอดแล้ว?",
+      "en": "How Can I Be Sure I’m Saved?"
     }
   }
 ] as const;

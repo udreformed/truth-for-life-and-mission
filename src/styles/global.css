@@ -460,6 +460,8 @@ html[lang="ko"] .video-feature-grid > div:first-child > p:not(.eyebrow) {
   font-size: clamp(12px, 1.25vw, 13px);
   line-height: 1.6;
 }
+.audiobook-series-index ul { display: grid; gap: 7px; margin: 16px 0 0; padding-left: 1.35rem; }
+.audiobook-series-index a { text-decoration: underline; text-underline-offset: .18em; overflow-wrap: anywhere; }
 .audiobook-narrator { margin-top: 12px !important; color: var(--forest) !important; font-size: 15px !important; font-weight: 800; }
 .audiobook-narrator a { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
 .video-playlist-open { display: inline-flex; margin-top: 18px; }

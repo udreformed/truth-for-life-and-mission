@@ -1,5 +1,5 @@
 ---
-import { graceAudiobookPlaylists } from "../../../lib/grace-audiobook-playlists";
+import { churchQuestionBooks, graceAudiobookPlaylists } from "../../../lib/grace-audiobook-playlists";
 import SiteLayout from "../../../layouts/SiteLayout.astro";
 import ResourceCard from "../../../components/ResourceCard.astro";
 import RecommendedSiteCard from "../../../components/RecommendedSiteCard.astro";
@@ -2348,6 +2348,7 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300, s
             <article class="video-playlist-card audiobook-playlist-card" id={playlist.id}>
               {(() => {
                 const featuredVideoId = "video" in playlist ? playlist.video : "";
+                const seriesBooks = playlist.id === "grace-bannasan-church-questions" ? churchQuestionBooks : undefined;
                 const playlistUrl = featuredVideoId && playlist.id !== "psalms-proverbs-reading-audio" && !playlist.id.startsWith("grace-bannasan-")
                   ? `https://www.youtube.com/watch?v=${featuredVideoId}&list=${playlist.list}`
                   : `https://www.youtube.com/playlist?list=${playlist.list}`;
@@ -2366,6 +2367,7 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300, s
                   id={`audiobook-playlist-${playlist.id}`}
                   class:list={{ "random-video-resource-player": !playlist.showLatest }}
                   data-playlist={playlist.list}
+                  data-series-books={seriesBooks?.map((book) => book.id).join(",")}
                   data-total-videos={"totalVideos" in playlist ? playlist.totalVideos : undefined}
                   src={embedUrl}
                   title={playlist.title}
@@ -2374,6 +2376,15 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300, s
                   allowfullscreen
                 ></iframe>
               </div>
+              {seriesBooks && (
+                <nav class="audiobook-series-index" aria-label={lang === "ko" ? "시리즈 전체 도서" : lang === "th" ? "หนังสือทั้งหมดในชุด" : "All books in the series"}>
+                  <ul>
+                    {seriesBooks.map((book, bookIndex) => (
+                      <li><a href={`https://www.youtube.com/watch?v=${book.id}&list=${playlist.list}&index=${bookIndex + 1}`} target="_blank" rel="noopener noreferrer">{book.title[lang]}</a></li>
+                    ))}
+                  </ul>
+                </nav>
+              )}
               <div class="video-action-row">
                 <a class="button secondary playlist-link-button video-playlist-open" href={playlistUrl} target="_blank" rel="noopener noreferrer" data-video-playlist-open>{playlist.actionLabel} <span class="playlist-external-mark" aria-hidden="true">↗</span></a>
                 {"extraLinks" in playlist && playlist.extraLinks?.map((link) => (
@@ -2454,6 +2465,17 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300, s
           }
         }
       })();
+    </script>
+  )}
+  {type === "audiobook" && (
+    <script>
+      document.querySelectorAll<HTMLIFrameElement>("iframe[data-series-books]").forEach((frame) => {
+        const playlist = frame.dataset.playlist;
+        const ids = frame.dataset.seriesBooks?.split(",").filter(Boolean);
+        if (!playlist || !ids?.length) return;
+        const index = Math.floor(Math.random() * ids.length);
+        frame.src = `https://www.youtube.com/embed/${ids[index]}?list=${playlist}&index=${index + 1}&rel=0`;
+      });
     </script>
   )}
   {isBibleArchive && (
