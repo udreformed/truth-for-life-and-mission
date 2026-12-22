@@ -1031,6 +1031,7 @@ const audiobookPlaylists = [
   {
     id: "psalms-proverbs-reading-audio",
     list: lang === "ko" ? "PLAqg3Fekq2yc" : "PLHc03emoVU7M",
+    video: lang === "ko" ? "EOUjUV5WuIY" : "7GsYw9bgzWE",
     showLatest: true,
     title: lang === "th" ? "สดุดีและสุภาษิต · เสียงอ่าน" : lang === "ko" ? "시편과 잠언 낭독" : "Psalms and Proverbs Audio Reading",
     description: lang === "th"
@@ -2339,14 +2340,12 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300, s
             <article class="video-playlist-card audiobook-playlist-card" id={playlist.id}>
               {(() => {
                 const featuredVideoId = "video" in playlist ? playlist.video : "";
-                const playlistUrl = featuredVideoId
+                const playlistUrl = featuredVideoId && playlist.id !== "psalms-proverbs-reading-audio"
                   ? `https://www.youtube.com/watch?v=${featuredVideoId}&list=${playlist.list}`
                   : `https://www.youtube.com/playlist?list=${playlist.list}`;
                 const embedUrl = featuredVideoId
                   ? `https://www.youtube.com/embed/${featuredVideoId}?list=${playlist.list}&rel=0`
-                  : playlist.id === "psalms-proverbs-reading-audio"
-                    ? `https://www.youtube.com/embed/videoseries?list=${playlist.list}&rel=0`
-                    : `https://www.youtube.com/embed?listType=playlist&list=${playlist.list}&enablejsapi=1&origin=${encodeURIComponent(Astro.url.origin)}`;
+                  : `https://www.youtube.com/embed?listType=playlist&list=${playlist.list}&enablejsapi=1&origin=${encodeURIComponent(Astro.url.origin)}`;
                 return (
                   <>
               <div class="video-playlist-heading">
