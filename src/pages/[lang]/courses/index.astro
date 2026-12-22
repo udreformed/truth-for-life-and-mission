@@ -9,6 +9,7 @@ import { listPublishedResources } from "../../../lib/resources";
 const langParam = Astro.params.lang;
 if (!isLanguage(langParam)) return Astro.redirect("/th/courses/");
 const lang = langParam;
+Astro.response.headers.set("Cache-Control", "no-cache, max-age=0, must-revalidate");
 const storedCourses = await listPublishedResources(lang, { type: "course", limit: 24 });
 const pageCopy = {
   th: { title: "หลักสูตร", description: "เรียนอย่างเป็นขั้นตอนผ่านวิดีโอ YouTube ภายในเว็บไซต์ และดาวน์โหลดเอกสารประกอบได้ทันที", download: "ดาวน์โหลด PDF", playlistAction: "ดูเพลย์ลิสต์", more: "หลักสูตรเพิ่มเติม", chooseLesson: "เลือกบทเรียน", chooseLesson36: "คลิกเพื่อเลือกชมบทเรียน", preparing: "กำลังจัดทำ" },
