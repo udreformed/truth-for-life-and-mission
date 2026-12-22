@@ -3,6 +3,7 @@ import SiteLayout from "../../../layouts/SiteLayout.astro";
 import ResourceCard from "../../../components/ResourceCard.astro";
 import ShareButtons from "../../../components/ShareButtons.astro";
 import { isLanguage } from "../../../lib/i18n";
+import { courseLectureTocs } from "../../../lib/course-lecture-tocs";
 import { listPublishedResources } from "../../../lib/resources";
 
 const langParam = Astro.params.lang;
@@ -10,9 +11,9 @@ if (!isLanguage(langParam)) return Astro.redirect("/th/courses/");
 const lang = langParam;
 const storedCourses = await listPublishedResources(lang, { type: "course", limit: 24 });
 const pageCopy = {
-  th: { title: "หลักสูตร", description: "เรียนอย่างเป็นขั้นตอนผ่านวิดีโอ YouTube ภายในเว็บไซต์ และดาวน์โหลดเอกสารประกอบได้ทันที", download: "ดาวน์โหลด PDF", playlistAction: "ดูเพลย์ลิสต์", more: "หลักสูตรเพิ่มเติม", chooseLesson: "เลือกบทเรียน", chooseLesson36: "คลิกเพื่อเลือกชม 1 ใน 36 บทเรียน" },
-  ko: { title: "강좌", description: "각 강좌의 유튜브 영상을 사이트 안에서 시청하고 바로 아래에서 강의 자료를 내려받을 수 있습니다.", download: "PDF 다운로드", playlistAction: "재생목록 보기", more: "추가 강좌", chooseLesson: "강좌 선택", chooseLesson36: "클릭하여 36강 중 하나를 선택하여 보세요" },
-  en: { title: "Courses", description: "Watch each YouTube course inside the site and download its supporting materials directly below.", download: "Download PDF", playlistAction: "View playlist", more: "More courses", chooseLesson: "Choose a lesson", chooseLesson36: "Click to choose one of the 36 lessons" }
+  th: { title: "หลักสูตร", description: "เรียนอย่างเป็นขั้นตอนผ่านวิดีโอ YouTube ภายในเว็บไซต์ และดาวน์โหลดเอกสารประกอบได้ทันที", download: "ดาวน์โหลด PDF", playlistAction: "ดูเพลย์ลิสต์", more: "หลักสูตรเพิ่มเติม", chooseLesson: "เลือกบทเรียน", chooseLesson36: "คลิกเพื่อเลือกชมบทเรียน", preparing: "กำลังจัดทำ" },
+  ko: { title: "강좌", description: "각 강좌의 유튜브 영상을 사이트 안에서 시청하고 바로 아래에서 강의 자료를 내려받을 수 있습니다.", download: "PDF 다운로드", playlistAction: "재생목록 보기", more: "추가 강좌", chooseLesson: "강좌 선택", chooseLesson36: "클릭하여 하나를 선택하세요", preparing: "준비 중" },
+  en: { title: "Courses", description: "Watch each YouTube course inside the site and download its supporting materials directly below.", download: "Download PDF", playlistAction: "View playlist", more: "More courses", chooseLesson: "Choose a lesson", chooseLesson36: "Click to choose a lesson", preparing: "Coming soon" }
 } as const;
 const c = pageCopy[lang];
 const bookletTopics = {
@@ -123,7 +124,7 @@ const courses = [
     title: lang === "th" ? "พื้นฐานความเชื่อคริสเตียน | 36 บทเรียน" : lang === "ko" ? "기독교 신앙의 기초 | 36과" : "Foundations of the Christian Faith | 36 Lessons",
     description: lang === "th" ? "หลักสูตรพื้นฐานที่เรียนคำสอนสำคัญของคริสเตียนจากพระคัมภีร์อย่างเป็นลำดับ เหมาะสำหรับผู้เชื่อใหม่ ชั้นเรียนสมาชิก และการอบรมสาวก" : lang === "ko" ? "성경을 따라 기독교 신앙의 기초 교리를 차근차근 배우는 36과 강좌입니다. 새신자 교육, 교회 등록 과정, 기초 교리 공부와 제자훈련에 활용할 수 있습니다." : "A 36-lesson course that walks through the foundational doctrines of the Christian faith from Scripture, suitable for new believers, membership classes, basic doctrine study, and discipleship.",
     list: lang === "ko" ? "PLNx9TEWJG-Kw" : "PLO59yy2hsXhs",
-    totalVideos: lang === "ko" ? 2 : 36,
+    totalVideos: 36,
     lessonPicker: faithBasicsLessons[lang],
     hidePlaylistButton: true,
     materials: [
@@ -156,6 +157,7 @@ const courses = [
     <div class="course-series-list">
       {courses.map((course) => {
         const isSelectableCourse = course.selector === "topics" || course.lessonPicker?.length;
+        const lectureToc = courseLectureTocs[lang][course.id];
         const isLatestPlaylistCourse = course.latestPlaylist === true;
         const embedUrl = "video" in course
           ? `https://www.youtube.com/embed/${course.video}?rel=0&listType=playlist&list=${course.list}`
@@ -165,19 +167,17 @@ const courses = [
           <article class="course-series-card" id={course.id}>
             <div class="course-series-heading"><span class="type-pill">YouTube Playlist</span><h2>{course.title}</h2>{course.description && <p>{course.description}</p>}</div>
             <div class="video-frame"><iframe id={`course-player-${course.id}`} class:list={{ "random-course-player": !isSelectableCourse && !isLatestPlaylistCourse, "latest-course-player": isLatestPlaylistCourse, "selectable-course-player": isSelectableCourse }} data-playlist={course.list} data-course-id={course.id} data-total-videos={course.totalVideos ?? undefined} data-latest-playlist={isLatestPlaylistCourse ? "true" : undefined} src={playerUrl} title={course.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
-            {course.selector === "topics" && course.topics?.length && (
-              <div class="course-topic-picker">
-                <ol class="course-topic-list course-topic-list-below-video selectable-topic-list" aria-label={c.chooseLesson}>
-                  {course.topics.map((topic, index) => <li><button type="button" class="course-video-choice" data-course-target={course.id} data-video-index={index}>{topic}</button></li>)}
-                </ol>
-              </div>
-            )}
-            {course.lessonPicker?.length && (
+            {lectureToc?.length > 0 && (
               <details class="course-lesson-picker">
                 <summary><span>{c.chooseLesson36}</span></summary>
-                <div class="course-lesson-grid" aria-label={c.chooseLesson}>
-                  {course.lessonPicker.map((lesson, index) => <button type="button" class="course-video-choice" data-course-target={course.id} data-video-index={index}>{lesson}</button>)}
-                </div>
+                <ul class="course-lesson-grid unified-course-toc" aria-label={c.chooseLesson}>
+                  {lectureToc.map((lesson) => (
+                    <li>{lesson.video && lesson.index !== undefined
+                      ? <a class="course-video-choice" href={`https://www.youtube.com/watch?v=${lesson.video}&list=${course.list}`} target="_blank" rel="noopener noreferrer" data-course-target={course.id} data-video-index={lesson.index} data-video-id={lesson.video}>{lesson.title}</a>
+                      : <span class="course-lesson-unavailable">{lesson.title} <small>{c.preparing}</small></span>}
+                    </li>
+                  ))}
+                </ul>
               </details>
             )}
             <div class="course-youtube-actions video-action-row">
@@ -212,11 +212,16 @@ const courses = [
       player.cuePlaylist({ list: playlistId, listType: "playlist", index, startSeconds: 0 });
     };
 
-    const cueCourseIndex = (courseId, index) => {
+    const cueCourseIndex = (courseId, index, videoId) => {
       const record = playersByCourse.get(courseId);
-      if (!record) return;
-      cuePlaylistIndex(record.player, record.playlistId, index);
-      setActiveChoice(courseId, index);
+      if (!record || !videoId) return false;
+      try {
+        const actualIndex = (record.player.getPlaylist?.() ?? []).indexOf(videoId);
+        if (actualIndex >= 0) cuePlaylistIndex(record.player, record.playlistId, actualIndex);
+        else record.player.cueVideoById(videoId);
+        setActiveChoice(courseId, index);
+        return true;
+      } catch { return false; }
     };
 
     const randomizePlaylist = (player, playlistId, fallbackCount = 0, attempt = 0) => {
@@ -292,7 +297,9 @@ const courses = [
       const courseId = button.dataset.courseTarget;
       const index = Number(button.dataset.videoIndex ?? 0);
       if (!courseId || Number.isNaN(index)) return;
-      cueCourseIndex(courseId, index);
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (!cueCourseIndex(courseId, index, button.dataset.videoId)) return;
+      event.preventDefault();
       const article = button.closest("article");
       article?.querySelector(".video-frame")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });

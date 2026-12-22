@@ -3262,6 +3262,13 @@ html[lang="th"] .course-lesson-grid .course-video-choice {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
+/* All course contents share the same single-column title links. */
+.course-lesson-grid.unified-course-toc { grid-template-columns: minmax(0,1fr); list-style: none; padding: 0; gap: 8px; }
+.unified-course-toc li { min-width: 0; line-height: 1.5; }
+.unified-course-toc .course-video-choice { display: inline; width: auto; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--forest); text-decoration: underline; text-underline-offset: .18em; overflow-wrap: anywhere; }
+.unified-course-toc .course-video-choice:hover, .unified-course-toc .course-video-choice.active { background: none; color: var(--forest); text-decoration-thickness: 2px; }
+.course-lesson-unavailable { color: var(--muted); overflow-wrap: anywhere; }
+.course-lesson-unavailable small { margin-left: .35em; color: var(--muted); font-weight: normal; }
 .course-youtube-actions { display: flex; margin-top: 16px; }
 .course-youtube-actions .course-inline-download {
   flex: 0 0 auto;
