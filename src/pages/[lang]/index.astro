@@ -5,14 +5,7 @@ import koreanDevotionalShare from "../../lib/gospel-devotional-share-ko.json";
 import { copy, isLanguage } from "../../lib/i18n";
 import { listPublishedResources } from "../../lib/resources";
 import { localizedGospelDevotionalBody } from "../../lib/devotional-text";
-import {
-  deringPrayerIntro,
-  deringPrayerLabels,
-  deringPrayerSourceUrl,
-  getDeringPrayerByDay,
-  localizedDeringPrayerBody,
-  localizedDeringPrayerTitle
-} from "../../lib/dering-prayers";
+import SpurgeonDaily from "../../components/SpurgeonDaily.astro";
 
 const langParam = Astro.params.lang;
 if (!isLanguage(langParam)) return Astro.redirect("/th/", 302);
@@ -25,9 +18,9 @@ const dateParts = new Intl.DateTimeFormat("en-CA", {
 const todayKey = `${dateParts.find((part) => part.type === "year")?.value}-${dateParts.find((part) => part.type === "month")?.value}-${dateParts.find((part) => part.type === "day")?.value}`;
 const isDateKey = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`));
 const dateParam = Astro.url.searchParams.get("date") ?? "";
-const prayerDateParam = Astro.url.searchParams.get("prayer") ?? "";
+const spurgeonDateParam = Astro.url.searchParams.get("spurgeonDate") ?? "";
 const selectedDevotionalDate = isDateKey(dateParam) ? dateParam : todayKey;
-const selectedPrayerDate = isDateKey(prayerDateParam) ? prayerDateParam : todayKey;
+const selectedSpurgeonDate = isDateKey(spurgeonDateParam) && new Date(spurgeonDateParam+"T00:00:00Z").toISOString().slice(0,10) === spurgeonDateParam ? spurgeonDateParam : todayKey;
 const shiftDate = (value: string, offset: number) => {
   const shifted = new Date(`${value}T00:00:00Z`);
   shifted.setUTCDate(shifted.getUTCDate() + offset);
@@ -35,14 +28,6 @@ const shiftDate = (value: string, offset: number) => {
 };
 const previousDevotionalDate = shiftDate(selectedDevotionalDate, -1);
 const nextDevotionalDate = shiftDate(selectedDevotionalDate, 1);
-const previousPrayerDate = shiftDate(selectedPrayerDate, -1);
-const nextPrayerDate = shiftDate(selectedPrayerDate, 1);
-const selectedPrayerDay = Math.min(31, Math.max(1, Number(selectedPrayerDate.slice(8, 10)) || 1));
-const selectedPrayer = getDeringPrayerByDay(selectedPrayerDay);
-const prayerCopy = deringPrayerLabels[lang];
-const prayerTitle = localizedDeringPrayerTitle(lang, selectedPrayer);
-const prayerBody = localizedDeringPrayerBody(lang, selectedPrayer);
-const prayerDayLabel = lang === "th" ? `วันที่ ${selectedPrayer.day}` : lang === "ko" ? `${selectedPrayer.day}일차` : `Day ${selectedPrayer.day}`;
 const locale = lang === "th" ? "th-TH" : lang === "ko" ? "ko-KR" : "en-US";
 const selectedDateForLabel = new Date(`${selectedDevotionalDate}T00:00:00+07:00`);
 const selectedDateLabel = new Intl.DateTimeFormat(locale, { timeZone: "Asia/Bangkok", dateStyle: "full" }).format(selectedDateForLabel);
@@ -60,8 +45,7 @@ const formatDevotionalShareDateLabel = (value?: string | null) => {
   return new Intl.DateTimeFormat(locale, { timeZone: "Asia/Bangkok", month: "long", day: "numeric" }).format(date);
 };
 const devotionals = await listPublishedResources(lang, { type: "devotional", date: selectedDevotionalDate, limit: 3 });
-const devotionalUrl = (value: string) => `/${lang}/?date=${value}&prayer=${selectedPrayerDate}#daily-devotional`;
-const prayerUrl = (value: string) => `/${lang}/?date=${selectedDevotionalDate}&prayer=${value}#daily-prayer`;
+const devotionalUrl = (value: string) => `/${lang}/?date=${value}&spurgeonDate=${selectedSpurgeonDate}#daily-devotional`;
 
 const pageCopy = {
 	  th: {
@@ -150,7 +134,6 @@ const gospelVideo = {
   en: "f0gfIvN9zv4"
 } as const;
 const knowJesusPlaylistUrl = "https://www.youtube.com/playlist?list=PLT7MyT0j5722UpzJaoDW6_YjJ8HZ7ciMb";
-const cgnThaiDailyPlaylistUrl = "https://www.youtube.com/playlist?list=PL0CU1smVnz90Mhw_iuDkoOHr85UAsKg3q";
 
 function homeDevotionalBody(body?: string | null) {
   return localizedGospelDevotionalBody(lang, body);
@@ -249,6 +232,7 @@ const siteIntro = {
     "desc": "A collection of introductory gospel videos, daily gospel meditations and prayers, Bible reading resources, and Christian education materials. Korean, Thai, and English resources support evangelism and discipleship."
   }
 }[lang];
+Astro.response.headers.set("Cache-Control", "no-cache, max-age=0, must-revalidate");
 const featuredDevotional = devotionals[0];
 const homePageTitle = featuredDevotional ? devotionalShareTitle(featuredDevotional.title, selectedDevotionalDate) : siteIntro.title;
 const homePageDescription = featuredDevotional
@@ -351,50 +335,7 @@ const homePageDescription = featuredDevotional
           </nav>
         </article>
 
-        <section class="dering-prayer-section home-dering-prayer-section" id="daily-prayer" aria-labelledby="dering-prayer-heading">
-          <div class="dering-prayer-heading">
-            <p class="eyebrow">{prayerCopy.subtitle}</p>
-            <h2 id="dering-prayer-heading">{prayerCopy.title}</h2>
-          </div>
-          {lang === "en" ? (
-            <article class="dering-prayer-card">
-              <h3>{prayerCopy.title}</h3>
-              <p class="dering-prayer-body">{deringPrayerIntro.en}</p>
-              <a class="button secondary playlist-link-button" href={deringPrayerSourceUrl} target="_blank" rel="noopener noreferrer">
-                {prayerCopy.monergism} <span class="playlist-external-mark" aria-hidden="true">↗</span>
-              </a>
-              <p class="dering-prayer-author-note">{deringPrayerIntro[lang]}</p>
-              <a class="button secondary download-button dering-prayer-download" href="/downloads/edward-dering-31-daily-prayers-ko-th.pdf" download>{c.prayerDownload}</a>
-            </article>
-          ) : (
-            <article class="dering-prayer-card" id={`dering-prayer-${selectedPrayer.day}`}>
-              <div class="dering-prayer-card-top">
-                <span class="type-pill">{prayerDayLabel}</span>
-                <span class="source-attribution">{prayerCopy.sourcePrefix}: {selectedPrayer.sourceTitle}</span>
-              </div>
-              <h3>{prayerTitle}</h3>
-              <div class="dering-prayer-body">{prayerBody}</div>
-              <nav class="dering-prayer-navigation" aria-label={prayerCopy.title}>
-                <a class="button secondary" href={prayerUrl(previousPrayerDate)} aria-label={prayerCopy.previous}>← <span>{prayerCopy.previous}</span></a>
-                <a class="button secondary" href={prayerUrl(nextPrayerDate)} aria-label={prayerCopy.next}><span>{prayerCopy.next}</span> →</a>
-              </nav>
-              <p class="dering-prayer-author-note">{deringPrayerIntro[lang]}</p>
-              <a class="button secondary download-button dering-prayer-download" href="/downloads/edward-dering-31-daily-prayers-ko-th.pdf" download>{c.prayerDownload}</a>
-            </article>
-          )}
-        </section>
-
-        <article class="today-card home-prayer-video" id="cgn-thai-daily">
-          <span class="type-pill">CGN THAI</span>
-          <h3>{c.prayerVideo}</h3>
-          <div class="video-frame compact">
-            <iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=PL0CU1smVnz90Mhw_iuDkoOHr85UAsKg3q" title={c.prayerVideo} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-          </div>
-          <div class="video-action-row">
-            <a class="button secondary playlist-link-button cgn-playlist-link-button" href={cgnThaiDailyPlaylistUrl} target="_blank" rel="noopener noreferrer">{c.playlistAction}</a>
-            <ShareButtons lang={lang} url={cgnThaiDailyPlaylistUrl} title={c.prayerVideo} />
-          </div>
-        </article>
+        <SpurgeonDaily lang={lang} date={selectedSpurgeonDate} devotionalDate={selectedDevotionalDate} />
       </div>
     </div>
   </section>

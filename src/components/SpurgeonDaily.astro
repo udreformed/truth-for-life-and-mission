@@ -1,0 +1,57 @@
+---
+import en from "../lib/spurgeon-en.json";
+import ko from "../lib/spurgeon-ko.json";
+import th from "../lib/spurgeon-th.json";
+interface Props { lang: "ko"|"en"|"th"; date: string; devotionalDate: string; }
+const {lang,date,devotionalDate}=Astro.props;
+const labels={
+ ko:{heading:"스펄전의 아침과 저녁",sub:"365일 묵상",am:"아침 묵상",pm:"저녁 묵상",previous:"전날",next:"다음 날",today:"오늘",source:"찰스 H. 스펄전 · 원문에 충실한 번역",pending:"이 날짜의 한국어 번역은 준비 중입니다. 영어 원문을 읽으실 수 있습니다.",original:"영어 원문 읽기"},
+ th:{heading:"เช้าและเย็นกับสเปอร์เจียน",sub:"บทใคร่ครวญ 365 วัน",am:"บทใคร่ครวญตอนเช้า",pm:"บทใคร่ครวญตอนเย็น",previous:"วันก่อน",next:"วันถัดไป",today:"วันนี้",source:"ชาร์ลส์ เอช. สเปอร์เจียน · แปลจากต้นฉบับ",pending:"กำลังจัดเตรียมฉบับภาษาไทยสำหรับวันนี้ สามารถอ่านต้นฉบับภาษาอังกฤษได้",original:"อ่านต้นฉบับภาษาอังกฤษ"},
+ en:{heading:"Morning and Evening",sub:"365 Daily Readings · C. H. Spurgeon",am:"Morning",pm:"Evening",previous:"Previous day",next:"Next day",today:"Today",source:"C. H. Spurgeon · Original English text",pending:"",original:"Read the English original"}
+}[lang];
+const sources={en,ko,th} as unknown as Record<string,Record<string,string[]>>;
+const key=date.slice(5);
+const dateLabel=new Intl.DateTimeFormat(lang==="ko"?"ko-KR":lang==="th"?"th-TH":"en-US",{timeZone:"Asia/Bangkok",month:"long",day:"numeric"}).format(new Date(date+"T00:00:00+07:00"));
+const shift=(n:number)=> {const d=new Date(date+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10)};
+const url=(d?:string,l=lang)=> `/${l}/?date=${devotionalDate}${d?"&spurgeonDate="+d:""}#spurgeon-daily`;
+const items=(["am","pm"] as const).map(period=>({period,body:sources[lang][key+"-"+period]}));
+---
+<section class="spurgeon-section" id="spurgeon-daily" aria-labelledby="spurgeon-title">
+  <div class="spurgeon-heading"><div><p class="eyebrow">{labels.sub}</p><h2 id="spurgeon-title">{labels.heading}</h2><p class="spurgeon-date">{dateLabel}</p></div></div>
+  <nav class="spurgeon-nav" aria-label={labels.heading}>
+    <a class="button secondary" href={url(shift(-1))}>← {labels.previous}</a>
+    <a class="spurgeon-today" href={url()}>{labels.today}</a>
+    <a class="button secondary" href={url(shift(1))}>{labels.next} →</a>
+  </nav>
+  <div class="spurgeon-grid">
+    {items.map(({period,body})=>(
+      <article class="today-card spurgeon-card">
+        <h3>{labels[period]}</h3>
+        {body ? <><blockquote>{body[0].replace(" --"," · ")}</blockquote>
+          {body.slice(1).map(p=><p class="spurgeon-paragraph">{p}</p>)}</> :
+        <><p class="spurgeon-pending">{labels.pending}</p><a href={url(date,"en")}>{labels.original} →</a></>}
+      </article>
+    ))}
+  </div>
+  <p class="spurgeon-source">{labels.source} · <a href="https://www.ccel.org/s/spurgeon/morn_eve/morn_eve-bod.html" target="_blank" rel="noopener noreferrer">Morning and Evening (CCEL)</a></p>
+</section>
+<style>
+.spurgeon-section{scroll-margin-top:90px;padding:22px 0 0;border-top:1px solid var(--line)}
+.spurgeon-heading h2{margin:.15em 0;color:var(--ink);font-size:clamp(24px,3.2vw,36px);line-height:1.3}
+.spurgeon-heading .eyebrow{margin:0}
+.spurgeon-date{margin:4px 0;font-weight:650;color:var(--muted)}
+.spurgeon-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 16px}
+.spurgeon-nav .button{min-height:34px;padding:6px 13px;font-size:14px}
+.spurgeon-today{text-decoration:underline;font-size:14px}
+.spurgeon-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.spurgeon-card{padding:clamp(16px,2.4vw,26px);min-width:0;border-top:3px solid var(--gold)}
+.spurgeon-card h3{font-size:21px;margin:0 0 12px}
+.spurgeon-card blockquote{margin:0 0 18px;padding:4px 0 4px 12px;border-left:3px solid var(--gold);font-size:16px;color:var(--muted);line-height:1.65}
+.spurgeon-paragraph{font-size:16px;line-height:1.85;color:var(--ink);white-space:pre-line;margin:0 0 1em;overflow-wrap:break-word}
+.spurgeon-paragraph:last-child{margin-bottom:0}
+.spurgeon-pending{font-size:15px;color:var(--muted)}
+.spurgeon-source{font-size:12px;color:var(--muted);margin:12px 0 0}
+.spurgeon-source a{text-decoration:underline}
+@media(max-width:720px){.spurgeon-grid{grid-template-columns:1fr}.spurgeon-card{padding:18px}.spurgeon-section{scroll-margin-top:45px}}
+</style>
+
