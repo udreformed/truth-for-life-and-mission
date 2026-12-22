@@ -4670,3 +4670,10 @@ main > .learning-subnav + .page-heading { padding-top: 24px; padding-bottom: 22p
 .reading-last-playlists .genre-reading-copy .playlist-introduction{font-size:15px;font-weight:650;margin:7px 0 0}
 .reading-last-playlists .video-frame{margin-top:6px}
 @media(max-width:768px){.reading-last-playlists{grid-template-columns:1fr;gap:14px;margin-top:18px}}
+
+/* 45-week reading page only: compact Korean footer. */
+.site-footer.reading45-ko-footer{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto;gap:12px 20px;align-items:center;padding-top:25px;padding-bottom:25px}
+.site-footer.reading45-ko-footer .footer-identity{grid-column:1;grid-row:1;min-width:0}
+.site-footer.reading45-ko-footer .copyright-notice{white-space:normal;overflow:visible}
+.site-footer.reading45-ko-footer .reading45-recommendation-link{grid-column:2;grid-row:1;align-self:center;justify-self:end;font-size:14px;font-weight:700;white-space:nowrap;text-decoration:underline;text-underline-offset:4px;color:var(--forest)}
+@media(max-width:580px){.site-footer.reading45-ko-footer{grid-template-columns:1fr;grid-template-rows:auto auto;gap:8px;padding-bottom:calc(60px + env(safe-area-inset-bottom))}.site-footer.reading45-ko-footer .reading45-recommendation-link{grid-column:1;grid-row:2}}

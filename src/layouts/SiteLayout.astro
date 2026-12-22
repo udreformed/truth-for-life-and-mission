@@ -14,6 +14,8 @@ interface Props {
 const { lang, current, title, description, socialImage = true } = Astro.props;
 const t = copy[lang];
 const isReading45 = current === "bibleReading";
+const isCompactReadingFooter = isReading45 && lang === "ko";
+const reading45Recommendation = "https://mission-resources.thaigodpleasing.chatgpt.site/?lang=ko&brand=udmission#v1.eyJsIjoia28iLCJ0Ijoi7ISx6rK96rO167aA7JeQIOq0gOyLrCDsnojripQg7Y-J7Iug64-E66W8IOychO2VnCDsgqzsnbTtirgg66qo7J2MIiwibSI6ImZ1bGwiLCJpIjpbInRmbG0iLCJyZWFkaW5nMzEzIiwiY29tbWVudGFyeSIsIm92ZXJ2aWV3IiwiYXRsYXMiLCJkaXZpZGVkLWtpbmdzIiwiY29uZmVzc2lvbnMiLCJjb25mZXNzaW9ucy1jb21wYXJlIiwicnRhLWFjYWRlbXkiLCJ0aGVvMTAiLCJyZXZpdmFsIiwicmV2aXZhbC1kYWlseSIsInlvdXR1YmUtdWRtaXNzaW9uIiwibWlzc2lvbi1zdXBwb3J0LXBhZ2UiXX0";
 const videoMenuLabel = lang === "ko" ? "영상" : lang === "th" ? "วิดีโอ" : "Videos";
 const pageTitle = isReading45 ? title : title ? `${title} · ${t.shortName}` : String(t.siteName);
 const pageDescription = description ?? String(t.heroBody);
@@ -151,13 +153,17 @@ const languageHref = (code: Language) => {
       <slot />
     </main>
 
-    <footer class="site-footer">
+    <footer class:list={["site-footer", { "reading45-ko-footer": isCompactReadingFooter }]}>
       <div class="footer-identity">
         <div class="footer-brand-line"><strong>{t.shortName}</strong><span>Soli Deo Gloria</span></div>
         <p class="copyright-notice">
           {copyrightCopy[lang]}
         </p>
       </div>
+      {isCompactReadingFooter ? (
+        <a class="reading45-recommendation-link" href={reading45Recommendation} target="_blank" rel="noopener noreferrer">추천사이트</a>
+      ) : (
+        <Fragment>
       <div class="footer-links">
         <a class="footer-about-link" href={`/${lang}/about/`}>{footerInfoCopy[lang].about}</a>
         <a href={`/${lang}/privacy/`}>{footerInfoCopy[lang].privacy}</a>
@@ -176,6 +182,8 @@ const languageHref = (code: Language) => {
           </span>
         </a>
       </div>
+        </Fragment>
+      )}
     </footer>
     <div class="pdf-preview-modal" data-pdf-preview-modal hidden>
       <div class="pdf-preview-backdrop" data-pdf-preview-close></div>

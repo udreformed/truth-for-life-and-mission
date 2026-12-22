@@ -1,7 +1,6 @@
 ---
 import SiteLayout from "../../../layouts/SiteLayout.astro";
 import RecommendedSiteCard from "../../../components/RecommendedSiteCard.astro";
-import ShareButtons from "../../../components/ShareButtons.astro";
 import { isLanguage } from "../../../lib/i18n";
 
 const { lang } = Astro.params;
@@ -111,6 +110,26 @@ const pageCopy = {
 } as const;
 
 const t = pageCopy[lang];
+const reading313 = {
+  "ko": {
+    "title": "313일 연대순 성경통독",
+    "description": "성경 역사를 연대순으로 읽는 제1본문과 지혜문학·신약의 제2본문을 하루에 함께 읽어 313일 동안 성경 전체를 통독합니다. 한국어·태국어 영상과 요약, 매일 복음묵상을 제공합니다.",
+    "meta": "성경통독 · 연대순 · 한국어·태국어",
+    "url": "https://bible-reading-313.pages.dev/"
+  },
+  "th": {
+    "title": "แผนอ่านพระคัมภีร์ตามลำดับเหตุการณ์ 313 วัน",
+    "description": "อ่านพระคัมภีร์วันละสองตอนควบคู่กันตลอด 313 วัน บทอ่านแรกเรียงตามลำดับเหตุการณ์ ส่วนบทอ่านที่สองเริ่มจากวรรณกรรมแห่งปัญญาแล้วต่อด้วยพันธสัญญาใหม่ มีวิดีโอ บทสรุป และบทใคร่ครวญพระกิตติคุณประจำวันทั้งภาษาไทยและเกาหลี",
+    "meta": "อ่านพระคัมภีร์ · ตามลำดับเหตุการณ์ · ภาษาไทยและเกาหลี",
+    "url": "https://bible-reading-313.pages.dev/th/"
+  },
+  "en": {
+    "title": "313-Day Chronological Bible Reading",
+    "description": "Read the entire Bible in 313 days, following biblical history chronologically alongside Wisdom Literature and the New Testament. Korean and Thai editions include reading videos, summaries, and daily gospel meditations.",
+    "meta": "Bible reading · Chronological · Korean and Thai",
+    "url": "https://bible-reading-313.pages.dev/"
+  }
+}[lang];
 const newRecommendations = {
   "rta-academy": {
     "ko": {
@@ -181,52 +200,43 @@ const theologyGlossaryUrl = lang === "th"
       <p class="useful-sites-intro">{t.description}</p>
       <article class="recommendation-share-card" id="bible-reading-45">
         <RecommendedSiteCard href={reading45Url} title={reading45.title} description={reading45.description} meta={reading45.meta} action={t.visit} imageSrc="/bible-reading-45-icon.svg" imageAlt={reading45.title} hideAction />
-        <ShareButtons lang={lang} url={reading45Url} title={reading45.title} />
+      </article>
+      <article class="recommendation-share-card" id="bible-reading-313">
+        <RecommendedSiteCard href={reading313.url} title={reading313.title} description={reading313.description} meta={reading313.meta} action={t.visit} imageSrc="/recommended-reading313.png" imageAlt={reading313.title} showArrow={lang !== "th"} hideAction />
       </article>
       <div class="commentary-recommendation" id="bible-66-commentary">
         <RecommendedSiteCard href={commentaryUrl} title={t.commentaryTitle} titleLines={lang === "en" ? ["Bible 66", "Commentary"] : undefined} description={t.commentaryDescription} meta={t.commentaryKind} action={t.visit} imageSrc="/bible-66-commentary-icon.png?v=20260812" imageAlt="Bible 66 Commentary" showArrow={lang !== "th"} hideAction />
         {lang === "th" && <a class="button secondary download-button commentary-pdf-download" href="/th/library/?type=book#bible-66-book">{pageCopy.th.commentaryDownload}</a>}
-        <ShareButtons lang={lang} url={commentaryUrl} title={t.commentaryTitle} />
       </div>
       <article class="recommendation-share-card" id="grace-bannasan">
         <RecommendedSiteCard href={graceBannasanUrl} title={t.graceBannasanTitle} description={t.graceBannasanDescription} meta={t.graceBannasanKind} action={t.visit} imageSrc="/grace-bannasan-logo.png" imageAlt="Grace Bannasan" showArrow={lang !== "th"} hideAction />
-        <ShareButtons lang={lang} url={graceBannasanUrl} title={t.graceBannasanTitle} />
       </article>
       <article class="recommendation-share-card" id="saphan-siam">
         <RecommendedSiteCard href="https://saphansiam.org/" title={t.saphanTitle} description={t.saphanDescription} meta={t.saphanKind} action={t.visit} imageSrc="/saphan-siam-logo.svg" imageAlt="Saphan Siam" showArrow={lang !== "th"} hideAction />
-        <ShareButtons lang={lang} url="https://saphansiam.org/" title={t.saphanTitle} />
       </article>
       <article class="recommendation-share-card" id="youversion-bible-app">
         <RecommendedSiteCard href={youversionUrl} title={t.youversionTitle} description={t.youversionDescription} meta={t.youversionKind} action={t.visit} imageSrc="/youversion-app-icon.png" imageAlt="YouVersion Bible App" showArrow={lang !== "th"} hideAction />
-        <ShareButtons lang={lang} url={youversionUrl} title={t.youversionTitle} />
       </article>
       <article class="recommendation-share-card" id="our-daily-bread-thailand">
         <RecommendedSiteCard href={odbmUrl} title={t.odbmTitle} description={t.odbmDescription} meta={t.odbmKind} action={t.visit} imageSrc="/odbm-logo.png" imageAlt="Our Daily Bread Ministries" showArrow={lang !== "th"} hideAction />
-        <ShareButtons lang={lang} url={odbmUrl} title={t.odbmTitle} />
       </article>
       <article class="recommendation-share-card" id="reformed-confessions">
         <RecommendedSiteCard href={reformedConfessionsUrl} title={t.reformedConfessionsTitle} description={t.reformedConfessionsDescription} meta={t.reformedConfessionsKind} action={t.visit} imageSrc="/reformed-confessions-logo.png" imageAlt="Reformed Confessions" showArrow={lang !== "th"} hideAction />
-        <ShareButtons lang={lang} url={reformedConfessionsUrl} title={t.reformedConfessionsTitle} />
       </article>
       <article class="recommendation-share-card" id="rta-academy">
         <RecommendedSiteCard href={academy.url} title={academy.title} description={academy.description} meta={academy.meta} action={t.visit} imageSrc="/recommended-rta-academy.png" imageAlt={academy.title} showArrow={lang !== "th"} hideAction />
-        <ShareButtons lang={lang} url={academy.url} title={academy.title} />
       </article>
       <article class="recommendation-share-card" id="confessions-compare">
         <RecommendedSiteCard href={confessionCompare.url} title={confessionCompare.title} description={confessionCompare.description} meta={confessionCompare.meta} action={t.visit} imageSrc="/recommended-confessions-compare.png" imageAlt={confessionCompare.title} showArrow={lang !== "th"} hideAction />
-        <ShareButtons lang={lang} url={confessionCompare.url} title={confessionCompare.title} />
       </article>
       <article class="recommendation-share-card" id="thai-churches">
         <RecommendedSiteCard href={thaiChurchesUrl} title={t.thaiChurchesTitle} description={t.thaiChurchesDescription} meta={t.thaiChurchesKind} action={t.visit} imageSrc="/thai-churches-logo.jpg" imageAlt="ThaiChurches.org" showArrow={lang !== "th"} hideAction />
-        <ShareButtons lang={lang} url={thaiChurchesUrl} title={t.thaiChurchesTitle} />
       </article>
       <article class="recommendation-share-card" id="thirdmill-thai">
         <RecommendedSiteCard href="https://thai.thirdmill.org/" title={t.thirdmillTitle} description={t.thirdmillDescription} meta={t.thirdmillKind} action={t.visit} imageSrc="/thirdmill-logo-cropped.svg" imageAlt="Thirdmill" imageLayout="wide" showArrow={lang !== "th"} hideAction />
-        <ShareButtons lang={lang} url="https://thai.thirdmill.org/" title={t.thirdmillTitle} />
       </article>
       <article class="recommendation-share-card" id="theology-glossary-trilingual">
         <RecommendedSiteCard href={theologyGlossaryUrl} title={t.theologyGlossaryTitle} description={t.theologyGlossaryDescription} meta={t.theologyGlossaryKind} action={t.visit} imageSrc="/theology-glossary-icon.png" imageAlt={t.theologyGlossaryTitle} showArrow={lang !== "th"} hideAction />
-        <ShareButtons lang={lang} url={theologyGlossaryUrl} title={t.theologyGlossaryTitle} />
       </article>
     </div>
   </section>
