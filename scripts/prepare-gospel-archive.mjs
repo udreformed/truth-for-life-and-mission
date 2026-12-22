@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
+import {writeWordbook} from './gospel-wordbook.mjs';
 
 export async function splitGospelArchive(root){
  const folder=path.join(root,'gospel-meditations'), file=path.join(folder,'index.html');
@@ -8,6 +9,7 @@ export async function splitGospelArchive(root){
  const marker=/const days\s*=\s*([^\n]*);/u, found=html.match(marker);
  if(!found)throw Error('Gospel archive has no source days');
  const source=JSON.parse(found[1]);
+ if(html.includes('wordbook-v1/words.json'))await writeWordbook(folder,source);
  const version = createHash('sha256').update(found[1]).digest('hex').slice(0,12);
  if(source.length!==366)throw Error('Gospel archive expected 366 dated entries');
  const dataPath=path.join(folder,'by-month-v2');
