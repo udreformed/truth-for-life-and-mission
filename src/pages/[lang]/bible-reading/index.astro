@@ -488,7 +488,7 @@ Astro.response.headers.set("Cache-Control", "no-cache, max-age=0, must-revalidat
             </div>
           </article>
         ))}
-        {lang === "ko" ? [
+        {lang === "ko" && [
           {title:"구약 개관", list:"PL7mvuIyEEiJDOUHLjBC3qXGVC7JYYcNon"},
           {title:"신약 개관", list:"PL7mvuIyEEiJCyVBn2XZ_8CgUoWxyRvqhb"}
         ].map(playlist => (
@@ -501,9 +501,17 @@ Astro.response.headers.set("Cache-Control", "no-cache, max-age=0, must-revalidat
               <a class="button secondary playlist-link-button playlist-open-button" href={`https://www.youtube.com/playlist?list=${playlist.list}`} target="_blank" rel="noopener noreferrer">{c.playlistOpen} <span class="playlist-external-mark" aria-hidden="true">↗</span></a>
             </div>
           </article>
-        )) : (
-        <article class="featured bible-overview-video" id="whole-bible-overview">
-          <h3>{c.wholeBibleTitle}</h3>
+        ))}
+      </div>
+    </section>
+
+    <section class="reading-last-playlists" aria-label={lang === "ko" ? "성경읽기 가이드" : lang === "th" ? "คู่มืออ่านพระคัมภีร์" : "Bible reading guides"}>
+      {lang !== "ko" && (
+        <article class="genre-reading-feature" id="whole-bible-overview">
+          <div class="genre-reading-copy">
+            <p class="eyebrow">Bible Overview</p>
+            <h2>{c.wholeBibleTitle}</h2>
+          </div>
           <div class="video-frame">
             <iframe src="https://www.youtube.com/embed/SQ0c5aEzYkw?rel=0&list=PLxUrp4sYoRfQKfC_5HTqzn7yvYdQdcXoP" title={c.wholeBibleTitle} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
           </div>
@@ -511,15 +519,13 @@ Astro.response.headers.set("Cache-Control", "no-cache, max-age=0, must-revalidat
             <a class="button secondary playlist-link-button playlist-open-button" href="https://www.youtube.com/playlist?list=PLxUrp4sYoRfQKfC_5HTqzn7yvYdQdcXoP" target="_blank" rel="noopener noreferrer">{c.playlistOpen} <span class="playlist-external-mark" aria-hidden="true">↗</span></a>
           </div>
         </article>
-        )}
-      </div>
-    </section>
+      )}
 
-    <section class="genre-reading-feature" aria-labelledby="genre-reading-heading">
+    <article class="genre-reading-feature" aria-labelledby="genre-reading-heading">
       <div class="genre-reading-copy">
         <p class="eyebrow">Bible Reading Guide</p>
         {genreReadingPlaylist.introduction && <p class="playlist-introduction">{genreReadingPlaylist.introduction}</p>}
-        {genreReadingPlaylist.title && <h2 id="genre-reading-heading">{genreReadingPlaylist.title}</h2>}
+        <h2 id="genre-reading-heading">{genreReadingPlaylist.title || "How to Read the Bible"}</h2>
       </div>
       <div class="video-frame">
         <iframe
@@ -535,6 +541,22 @@ Astro.response.headers.set("Cache-Control", "no-cache, max-age=0, must-revalidat
       <div class="video-action-row">
         <a class="button secondary playlist-link-button playlist-open-button" href={`https://www.youtube.com/playlist?list=${genreReadingPlaylist.list}`} target="_blank" rel="noopener noreferrer">{c.playlistOpen} <span class="playlist-external-mark" aria-hidden="true">↗</span></a>
       </div>
+    </article>
+      {lang === "ko" && (
+        <article class="genre-reading-feature" id="christ-centered-reading-guide">
+          <div class="genre-reading-copy">
+            <p class="eyebrow">Bible Reading Guide</p>
+            <h2>그리스도 중심 성경읽기</h2>
+            <p class="playlist-introduction">성경의 흐름을 그리스도 중심으로 읽어가는 가이드 영상</p>
+          </div>
+          <div class="video-frame">
+            <iframe src="https://www.youtube-nocookie.com/embed/bBWeQ1hrFdg?list=PLn3gC0zxOsmyJ5L5TuyquYBlhw72uc4tP&index=1&rel=0" title="그리스도 중심 성경읽기 - 가이드 영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+          </div>
+          <div class="video-action-row">
+            <a class="button secondary playlist-link-button playlist-open-button" href="https://www.youtube.com/playlist?list=PLn3gC0zxOsmyJ5L5TuyquYBlhw72uc4tP" target="_blank" rel="noopener noreferrer">{c.playlistOpen} <span class="playlist-external-mark" aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+      )}
     </section>
   </section>
 
