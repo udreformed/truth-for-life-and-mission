@@ -1396,19 +1396,18 @@ const westminsterDocs = [
 Astro.response.headers.set("Cache-Control", "no-cache, max-age=0, must-revalidate");
 ---
 
-<SiteLayout lang={lang} current="library" title={String(t.nav.library)}>
+<SiteLayout lang={lang} current={type==="video"?"videos":"library"} title={type==="video"?a.video:String(t.nav.library)}>
   <header class="page-heading container">
-    <p class="eyebrow">Digital Library</p>
-    {lang !== "ko" && <h1>{t.nav.library}</h1>}
+    <p class="eyebrow">{type==="video"?"Video Resources":"Digital Library"}</p>
+    {lang !== "ko" && <h1>{type==="video"?a.video:t.nav.library}</h1>}
   </header>
   <section class="container section" style="padding-top:0">
-    <nav class="filter-row library-filter-row" aria-label="Resource types" data-library-filter-row>
+    {type!=="video" && <nav class="filter-row library-filter-row" aria-label="Resource types" data-library-filter-row>
       <a class:list={{ active: type === "audiobook" }} href={`/${lang}/library/?type=audiobook`}>{a.audiobook}</a>
       <a class:list={{ active: type === "book" }} href={`/${lang}/library/?type=book`}>{a.books}</a>
       <a class:list={{ active: type === "pdf" }} href={`/${lang}/library/?type=pdf`}>{a.pdf}</a>
-      <a class:list={{ active: type === "video" }} href={`/${lang}/library/?type=video`}>{a.video}</a>
       <a class:list={{ active: type === "article" }} href={`/${lang}/library/?type=article`}>{a.article}</a>
-    </nav>
+    </nav>}
     <style is:inline>
       .library-filter-row > a {
         position: relative;

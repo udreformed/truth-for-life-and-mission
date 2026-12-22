@@ -11,7 +11,7 @@ const lang = langParam;
 const pageCopy = {
   th: {
     eyebrow: "45 สัปดาห์ · อ่านพระคัมภีร์ทั้งเล่ม",
-    title: "อ่านพระคัมภีร์",
+    title: "อ่านพระคัมภีร์ 45 สัปดาห์",
     description: "เริ่มต้นสัปดาห์ในวันอาทิตย์ด้วยวิดีโอแนะนำ แล้วอ่านพระคัมภีร์วันจันทร์ถึงวันเสาร์ตามแผน 45 สัปดาห์",
     weekLabel: "สัปดาห์ที่",
     dayLabel: "วัน",
@@ -49,7 +49,7 @@ const pageCopy = {
   },
   ko: {
     eyebrow: "READ THE WHOLE BIBLE",
-    title: "성경통독",
+    title: "45주 성경통독",
     description: "주일에는 그 주간 본문 설명 영상을 먼저 보고, 월요일부터 토요일까지 45주 통독표에 따라 성경을 읽습니다. 태국어로 통독하려면 언어를 태국어로 선택하세요.",
     weekLabel: "주차",
     dayLabel: "요일",
@@ -87,7 +87,7 @@ const pageCopy = {
   },
   en: {
     eyebrow: "45 weeks · Read the whole Bible",
-    title: "Bible Reading",
+    title: "45-Week Bible Reading",
     description: "Begin each week on Sunday with an overview video, then read Scripture from Monday through Saturday according to the 45-week plan.",
     weekLabel: "Week",
     dayLabel: "Day",
@@ -339,9 +339,7 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300, s
 
 <SiteLayout lang={lang} current="bibleReading" title={c.title} description={c.description}>
   <header class:list={{ "page-heading": true, container: true, "bible-reading-page-heading": true, "compact-reading-heading": lang === "ko" }}>
-    <p class="eyebrow">{c.eyebrow}</p>
-    {lang !== "ko" && <h1>{c.title}</h1>}
-    {lang !== "ko" && <p>{c.description}</p>}
+    <p class="reading45-intro">{c.description}</p>
   </header>
 
   <section class="container section bible-reading-page" style="padding-top:0">

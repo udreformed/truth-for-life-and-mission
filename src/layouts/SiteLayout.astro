@@ -8,15 +8,17 @@ interface Props {
   title?: string;
   description?: string;
   socialImage?: boolean;
-  current?: "home" | "courses" | "bibleReading" | "library" | "usefulLinks" | "search" | "admin";
+  current?: "home" | "courses" | "videos" | "bibleReading" | "library" | "usefulLinks" | "search" | "admin";
 }
 
 const { lang, current, title, description, socialImage = true } = Astro.props;
 const t = copy[lang];
-const pageTitle = title ? `${title} · ${t.shortName}` : String(t.siteName);
+const isReading45 = current === "bibleReading";
+const videoMenuLabel = lang === "ko" ? "영상" : lang === "th" ? "วิดีโอ" : "Videos";
+const pageTitle = isReading45 ? title : title ? `${title} · ${t.shortName}` : String(t.siteName);
 const pageDescription = description ?? String(t.heroBody);
 const canonical = new URL(Astro.url.pathname, Astro.url.origin);
-const ogImage = new URL("/social-preview-20260810-logo.png", Astro.url.origin);
+const ogImage = new URL(isReading45 ? "/bible-reading-45-icon.svg" : "/social-preview-20260810-logo.png", Astro.url.origin);
 const languageNames = { th: "ไทย", ko: "한국어", en: "English" } as const;
 const languageFlags = {
   th: "https://flagcdn.com/w40/th.png",
@@ -93,17 +95,21 @@ const languageHref = (code: Language) => {
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Chonburi&family=Kanit:wght@400;500;600;700;800&family=Mitr:wght@400;500;600;700&family=Noto+Serif+KR:wght@600;700&family=Playfair+Display:ital,wght@0,600;1,600&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32-20260815.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16-20260815.png" />
-    <link rel="shortcut icon" href="/favicon-20260815.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-20260815.png" />
-    <link rel="manifest" href="/site-20260815.webmanifest" />
+    <link rel="icon" type={isReading45 ? "image/svg+xml" : "image/png"} sizes={isReading45 ? "any" : "32x32"} href={isReading45 ? "/bible-reading-45-icon.svg" : "/favicon-32x32-20260815.png"} />
+    {!isReading45 && <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16-20260815.png" />}
+    {!isReading45 && <link rel="shortcut icon" href="/favicon-20260815.ico" />}
+    {!isReading45 && <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-20260815.png" />}
+    {!isReading45 && <link rel="manifest" href="/site-20260815.webmanifest" />}
     <link rel="canonical" href={canonical} />
     <title>{pageTitle}</title>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <header class="site-header">
+    <header class:list={{"site-header":true,"reading45-site-header":isReading45}}>
+      {isReading45 ? <div class="header-inner reading45-header-inner">
+        <a class="reading45-brand" href={`/${lang}/bible-reading/`}><img src="/bible-reading-45-icon.svg" width="50" height="50" alt=""/><h1>{title}</h1></a>
+        <nav class="reading45-languages" aria-label="Language">{(["ko","th","en"] as const).map(code=><a class:list={{active:code===lang}} href={languageHref(code)} lang={code} aria-current={code===lang?"page":undefined}>{languageNames[code]}</a>)}</nav>
+      </div> : (
       <div class="header-inner">
         <a class:list={{ brand: true, active: current === "home" }} href={`/${lang}/`} aria-label={String(t.nav.home)} title={String(t.nav.home)}>
           <span class="brand-logo-stack">
@@ -114,7 +120,7 @@ const languageHref = (code: Language) => {
         </a>
 
         <nav class="main-nav" aria-label="Main navigation">
-          <a class:list={{ active: current === "courses" || current === "bibleReading", "learning-main-link": true }} href={`/${lang}/courses/`} aria-current={current === "courses" || current === "bibleReading" ? "page" : undefined}><span>{t.nav.courses}</span><span class="learning-menu-divider" aria-hidden="true">|</span><span>{t.nav.bibleReading}</span></a>
+          <a class:list={{ active: current === "courses" || current === "videos", "learning-main-link": true }} href={`/${lang}/courses/`} aria-current={current === "courses" || current === "videos" ? "page" : undefined}><span>{t.nav.courses}</span><span class="learning-menu-divider" aria-hidden="true">|</span><span>{videoMenuLabel}</span></a>
           <a class:list={{ active: current === "library" }} href={`/${lang}/library/?type=audiobook`} aria-current={current === "library" ? "page" : undefined}>{t.nav.library}</a>
           <a class:list={{ active: current === "usefulLinks", "standalone-recommend-link": true }} href={`/${lang}/useful-sites/`} aria-current={current === "usefulLinks" ? "page" : undefined}>{lang === "ko" ? "추천사이트" : t.nav.usefulLinks}</a>
         </nav>
@@ -132,14 +138,14 @@ const languageHref = (code: Language) => {
             ))}
           </div>
         </div>
-      </div>
+      </div>)}
     </header>
 
     <main id="main">
-      {(current === "courses" || current === "bibleReading") && (
-        <nav class="container learning-subnav" aria-label={lang === "ko" ? "강좌와 성경통독" : lang === "th" ? "หลักสูตรและการอ่านพระคัมภีร์" : "Courses and Bible Reading"}>
+      {(current === "courses" || current === "videos") && (
+        <nav class="container learning-subnav" aria-label={lang === "ko" ? "강좌와 영상" : lang === "th" ? "หลักสูตรและวิดีโอ" : "Courses and Videos"}>
           <a href={`/${lang}/courses/`} class:list={{ active: current === "courses" }} aria-current={current === "courses" ? "page" : undefined}>{t.nav.courses}</a>
-          <a href={`/${lang}/bible-reading/`} class:list={{ active: current === "bibleReading" }} aria-current={current === "bibleReading" ? "page" : undefined}>{t.nav.bibleReading}</a>
+          <a href={`/${lang}/library/?type=video`} class:list={{ active: current === "videos" }} aria-current={current === "videos" ? "page" : undefined}>{videoMenuLabel}</a>
         </nav>
       )}
       <slot />
