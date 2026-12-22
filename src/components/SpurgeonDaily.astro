@@ -3,6 +3,7 @@ import en from "../lib/spurgeon-en-modern.json";
 import ko from "../lib/spurgeon-ko.json";
 import th from "../lib/spurgeon-th.json";
 import editorialNotes from "../lib/spurgeon-editor-notes.json";
+import verseLinks from "../lib/spurgeon-esv-links.json";
 interface Props { lang: "ko"|"en"|"th"; date: string; devotionalDate: string; }
 const {lang,date,devotionalDate}=Astro.props;
 const labels={
@@ -13,6 +14,8 @@ const labels={
 const sources={en,ko,th} as unknown as Record<string,Record<string,string[]>>;
 const key=date.slice(5);
 const notes=editorialNotes as Record<string,Record<string,string>>;
+const esvLinks=verseLinks as Record<string,string>;
+const selectedVersionNotice={ko:"성경 직인용: 개역개정 4판 © 대한성서공회. 저자의 원전 인용은 필요한 경우 구분 표기.",th:"ข้อความพระคัมภีร์ที่ยกมา: พระคริสตธรรมคัมภีร์ ฉบับมาตรฐาน 2011 (THSV11) © สมาคมพระคริสตธรรมไทย",en:"Scripture wording follows Spurgeon’s KJV-based quotations; read the corresponding ESV passages via the official links."}[lang];
 const noteLabel={ko:"편집자주",en:"Editor’s note",th:"หมายเหตุบรรณาธิการ"}[lang];
 const dateLabel=new Intl.DateTimeFormat(lang==="ko"?"ko-KR":lang==="th"?"th-TH":"en-US",{timeZone:"Asia/Bangkok",month:"long",day:"numeric"}).format(new Date(date+"T00:00:00+07:00"));
 const shift=(n:number)=> {const d=new Date(date+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10)};
@@ -31,14 +34,14 @@ const sourceLink=(period:string)=>`https://www.ccel.org/s/spurgeon/morn_eve/morn
     {items.map(({period,body,modern})=>(
       <article class="today-card spurgeon-card">
         <h3>{labels[period]}</h3>
-        {body ? <><blockquote>{body[0].replace(" --"," · ")}</blockquote>
+        {body ? <><blockquote>{body[0].replace(" --"," · ")}{lang==="en" && esvLinks[key+"-"+period] && <a class="spurgeon-esv-link" href={esvLinks[key+"-"+period]} target="_blank" rel="noopener noreferrer">Read in ESV ↗</a>}</blockquote>
           {body.slice(1).map(p=><p class="spurgeon-paragraph">{p}</p>)}
           {notes[key+"-"+period]?.[lang] && <aside class="spurgeon-note"><strong>{noteLabel}:</strong> {notes[key+"-"+period][lang]}</aside>}</> :
         <><p class="spurgeon-pending">{labels.pending}</p><a href={modern?url(date,"en"):sourceLink(period)} target={modern?undefined:"_blank"} rel={modern?undefined:"noopener noreferrer"}>{labels.original} →</a></>}
       </article>
     ))}
   </div>
-  <p class="spurgeon-source">{labels.source} · <a href="https://www.ccel.org/s/spurgeon/morn_eve/morn_eve-bod.html" target="_blank" rel="noopener noreferrer">Morning and Evening (CCEL)</a> · {labels.rights}</p>
+  <p class="spurgeon-source">{(key.startsWith("02-")||key.startsWith("03-")) && <span class="spurgeon-scripture-credit">{selectedVersionNotice}<br/></span>}{labels.source} · <a href="https://www.ccel.org/s/spurgeon/morn_eve/morn_eve-bod.html" target="_blank" rel="noopener noreferrer">Morning and Evening (CCEL)</a> · {labels.rights}</p>
 </section>
 <style>
 .spurgeon-section{scroll-margin-top:90px;padding:22px 0 0;border-top:1px solid var(--line)}
@@ -52,6 +55,7 @@ const sourceLink=(period:string)=>`https://www.ccel.org/s/spurgeon/morn_eve/morn
 .spurgeon-card{padding:clamp(16px,2.4vw,26px);min-width:0;border-top:3px solid var(--gold)}
 .spurgeon-card h3{font-size:21px;margin:0 0 12px}
 .spurgeon-card blockquote{margin:0 0 18px;padding:4px 0 4px 12px;border-left:3px solid var(--gold);font-size:16px;color:var(--muted);line-height:1.65}
+.spurgeon-esv-link{display:block;font-size:13px;margin-top:7px;text-decoration:underline;color:var(--ink)}
 .spurgeon-paragraph{font-size:16px;line-height:1.85;color:var(--ink);white-space:pre-line;margin:0 0 1em;overflow-wrap:break-word}
 .spurgeon-paragraph:last-child{margin-bottom:0}
 .spurgeon-note{margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:13px;line-height:1.6;color:var(--muted)}
