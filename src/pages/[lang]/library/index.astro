@@ -1,4 +1,5 @@
 ---
+import { graceAudiobookPlaylists } from "../../../lib/grace-audiobook-playlists";
 import SiteLayout from "../../../layouts/SiteLayout.astro";
 import ResourceCard from "../../../components/ResourceCard.astro";
 import RecommendedSiteCard from "../../../components/RecommendedSiteCard.astro";
@@ -1017,9 +1018,9 @@ const koreanMissionaryGloryAudiobook = lang === "ko" ? {
 const audiobookPlaylists = [
   {
     id: "daily-gospel-devotional-thai-audio",
-    list: lang === "th" ? "PLT7MyT0j5720d9Eq2kQr2A54v7AOXygOW" : "PLUN8JL8D21Qg",
-    video: lang === "th" ? "NQ2SPO5tRTY" : undefined,
-    showLatest: lang === "th",
+    list: lang === "ko" ? "PLUN8JL8D21Qg" : "PLT7MyT0j5720d9Eq2kQr2A54v7AOXygOW",
+    video: lang === "ko" ? undefined : "NQ2SPO5tRTY",
+    showLatest: lang !== "ko",
     title: lang === "th" ? "ใคร่ครวญข่าวประเสริฐ 365 วัน" : lang === "ko" ? "365일 복음 묵상 · 태국어 오디오" : "365 Daily Gospel Devotional in Thai",
     description: lang === "th"
       ? "เพลย์ลิสต์นี้รวบรวมคำใคร่ครวญข่าวประเสริฐประจำวันจากเว็บไซต์ Truth for Life and Mission เพื่อช่วยให้ผู้ฟังเริ่มต้นวันด้วยพระคุณของพระเจ้า ความจริงของข่าวประเสริฐ และการหนุนใจจากพระวจนะ"
@@ -1060,6 +1061,16 @@ const audiobookPlaylists = [
         : "Audio readings of seven booklets: 1) What Is the Gospel?, 2) Does God Really Exist?, 3) Justification and the New Birth, 4) For Those Coming to Church for the First Time, 5) What Is Reformed Faith?, 6) Sanctification and the Mortification of Sin, 7) Mission and Missionaries.",
     actionLabel: videoPlaylistAction
   },
+  ...(koreanMissionaryGloryAudiobook ? [koreanMissionaryGloryAudiobook] : []),
+  ...graceAudiobookPlaylists.map((item) => ({
+    id: `grace-bannasan-${item.slug}`,
+    list: item.list,
+    video: item.video,
+    showLatest: true,
+    title: item.title[lang],
+    description: item.description[lang] + (lang === "ko" ? " (태국어 낭독)" : lang === "en" ? " (Thai audio.)" : ""),
+    actionLabel: videoPlaylistAction,
+  })),
   {
     id: "paul-washer-gospel-thai-audio",
     list: "PLT7MyT0j5721BAnWVr20tKnpGdVT1igal",
@@ -1072,19 +1083,6 @@ const audiobookPlaylists = [
         : "This book clearly explains the holiness of God, the reality of human sin, the need for repentance and faith, and the salvation found only in Jesus Christ. This is a Thai audio reading of the book. (Reader: Thanatip Sanguansak)",
     actionLabel: videoPlaylistAction
   },
-  {
-    id: "is-god-really-sovereign-thai-audio",
-    list: "PLuR2hj_NyLbWlWVAI8v0P4fvlTa4OJu4d",
-    showLatest: false,
-    title: lang === "th" ? "พระเจ้าทรงอำนาจอธิปไตยสูงสุดจริงหรือ? โดย Conrad Mbewe" : lang === "ko" ? "『하나님은 정말 주권자이신가?』 태국어 낭독" : "Is God Really Sovereign? in Thai",
-    description: lang === "th"
-      ? "หนังสือของ Conrad Mbewe เล่มนี้ช่วยให้ผู้อ่านมองเห็นว่าพระเจ้าทรงครอบครองเหนือทุกสิ่งจริง แม้ในเวลาที่ชีวิตเต็มไปด้วยคำถาม ความเจ็บปวด หรือเหตุการณ์ที่เราไม่เข้าใจ ความจริงเรื่องอธิปไตยของพระเจ้าจึงเป็นทั้งรากฐานของความเชื่อและแหล่งปลอบใจของผู้เชื่อ"
-      : lang === "ko"
-        ? "Conrad Mbewe의 책으로, 이해하기 어려운 고난과 질문 속에서도 하나님께서 모든 것을 주권적으로 다스리신다는 성경의 가르침을 다룹니다. 하나님의 주권이 신자의 믿음과 위로의 기초가 됨을 보여주는 태국어 낭독 자료입니다."
-        : "In this book, Conrad Mbewe explains the biblical teaching that God truly rules over all things, even when life is full of pain, questions, and events we cannot understand. It presents God’s sovereignty as a foundation for faith and comfort.",
-    actionLabel: videoPlaylistAction
-  },
-  ...(koreanMissionaryGloryAudiobook ? [koreanMissionaryGloryAudiobook] : [])
 ] as const;
 const whyJesusPdfCopy = {
   th: {
@@ -2340,7 +2338,7 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300, s
             <article class="video-playlist-card audiobook-playlist-card" id={playlist.id}>
               {(() => {
                 const featuredVideoId = "video" in playlist ? playlist.video : "";
-                const playlistUrl = featuredVideoId && playlist.id !== "psalms-proverbs-reading-audio"
+                const playlistUrl = featuredVideoId && playlist.id !== "psalms-proverbs-reading-audio" && !playlist.id.startsWith("grace-bannasan-")
                   ? `https://www.youtube.com/watch?v=${featuredVideoId}&list=${playlist.list}`
                   : `https://www.youtube.com/playlist?list=${playlist.list}`;
                 const embedUrl = featuredVideoId
