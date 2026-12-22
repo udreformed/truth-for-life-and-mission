@@ -1084,6 +1084,16 @@ const audiobookPlaylists = [
     actionLabel: videoPlaylistAction,
   })),
 ] as const;
+const koreanAudiobookPriority: Readonly<Record<string, number>> = {
+  "god-pleasing-booklet-series-thai-audio": 0,
+  "missionary-glory-korean-audio": 1,
+  "psalms-proverbs-reading-audio": 2,
+  "daily-gospel-devotional-thai-audio": 3,
+};
+const displayedAudiobookPlaylists = lang === "ko"
+  ? [...audiobookPlaylists].sort((a, b) =>
+      (koreanAudiobookPriority[a.id] ?? 4) - (koreanAudiobookPriority[b.id] ?? 4))
+  : audiobookPlaylists;
 const whyJesusPdfCopy = {
   th: {
     badge: "หนังสือแจกจ่าย · ภาษาไทย",
@@ -2334,7 +2344,7 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300, s
     {type === "audiobook" && (
       <section class="video-playlist-hub audiobook-playlist-hub" aria-label={a.audiobook}>
         <div class="video-playlist-list">
-          {audiobookPlaylists.map((playlist, index) => (
+          {displayedAudiobookPlaylists.map((playlist, index) => (
             <article class="video-playlist-card audiobook-playlist-card" id={playlist.id}>
               {(() => {
                 const featuredVideoId = "video" in playlist ? playlist.video : "";
