@@ -289,7 +289,7 @@ const todayParts = new Intl.DateTimeFormat("en-CA", {
 }).formatToParts(new Date());
 const part = (type: Intl.DateTimeFormatPartTypes) => todayParts.find((item) => item.type === type)?.value ?? "";
 const todayKey = `${part("year")}-${part("month")}-${part("day")}`;
-const isDateKey = (value: string | null) => !!value && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`));
+const isDateKey = (value: string | null) => !!value && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`)) && new Date(`${value}T00:00:00Z`).toISOString().slice(0,10) === value;
 const requestPlan = Astro.url.searchParams.get("plan");
 if (requestPlan === "365") return Astro.redirect(`/${lang}/bible-reading/`, 302);
 const requestedDate = Astro.url.searchParams.get("date");
@@ -308,16 +308,25 @@ const baselineStart = "2026-07-26";
 const defaultWeek = wrapWeek(Math.floor(dayDifference(dateKey, baselineStart) / 7) + 1);
 const hasCustomBaseWeek = Number.isInteger(parsedWeek) && parsedWeek >= 1 && parsedWeek <= 45;
 const activeWeek = hasCustomBaseWeek ? parsedWeek : defaultWeek;
-const activeWeekParam = hasCustomBaseWeek ? `&week=${activeWeek}` : "";
 const selectedDate = dateToUTC(dateKey);
 const activeDay = selectedDate.getUTCDay();
 const selectedLabel = new Intl.DateTimeFormat(lang === "ko" ? "ko-KR" : lang === "th" ? "th-TH" : "en-US", {
   timeZone: "UTC", year: "numeric", month: "long", day: "numeric"
 }).format(selectedDate);
 const weekStartKey = getSundayKey(dateKey);
+const hrefForDate = (nextDate: string) => {
+  const delta = Math.floor(dayDifference(getSundayKey(nextDate), weekStartKey) / 7);
+  const weekParam = hasCustomBaseWeek ? `&week=${wrapWeek(activeWeek + delta)}` : "";
+  return `/${lang}/bible-reading/?date=${nextDate}${weekParam}`;
+};
+const dateControlLabels = {
+  ko: { date:"날짜 선택", today:"오늘", prev:"이전 날짜", next:"다음 날짜" },
+  th: { date:"เลือกวันที่", today:"วันนี้", prev:"วันก่อน", next:"วันถัดไป" },
+  en: { date:"Choose date", today:"Today", prev:"Previous day", next:"Next day" }
+}[lang];
 const dayLinks = Array.from({ length: 7 }, (_, index) => ({
   index,
-  href: `/${lang}/bible-reading/?date=${shiftDate(weekStartKey, index)}${activeWeekParam}`,
+  href: hrefForDate(shiftDate(weekStartKey, index)),
   label: c.shortDays[index],
   full: c.days[index]
 }));
@@ -334,7 +343,7 @@ const activeSundayEmbed = activeSundayVideoId
 const readingSummaryLang = lang === "en" ? "th" : lang;
 const activeReadingSummary = await getLocalizedReadingSummary(readingSummaryLang, activeWeek, activeDay);
 
-Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=86400");
+Astro.response.headers.set("Cache-Control", "no-cache, max-age=0, must-revalidate");
 ---
 
 <SiteLayout lang={lang} current="bibleReading" title={c.title} description={c.description}>
@@ -343,7 +352,7 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300, s
   </header>
 
   <section class="container section bible-reading-page" style="padding-top:0">
-    <section class="reading-today-panel" id="reading-45-week" aria-labelledby="reading-today-title">
+    <section class="reading-today-panel" id="reading-45-week" aria-labelledby="reading-today-title" data-active-week={activeWeek} data-active-date={dateKey}>
       <div class="reading-today-header">
         <div>
           <h2 id="reading-today-title">{selectedLabel}</h2>
@@ -361,6 +370,13 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300, s
             <button class="button compact-button save-week-button" type="button" data-save-reading-week>{c.saveWeek}</button>
           </div>
         </form>
+      </div>
+
+      <div class="reading45-date-controls" aria-label={dateControlLabels.date}>
+        <a class="button secondary" href={hrefForDate(shiftDate(dateKey,-1))} aria-label={dateControlLabels.prev} data-reading-date-prev>← {dateControlLabels.prev}</a>
+        <label class="reading45-date-picker"><span class="visually-hidden">{dateControlLabels.date}</span><input type="date" value={dateKey} data-reading-date-picker aria-label={dateControlLabels.date} /></label>
+        <a class="reading45-today-link" href={`/${lang}/bible-reading/`} data-reading-date-today>{dateControlLabels.today}</a>
+        <a class="button secondary" href={hrefForDate(shiftDate(dateKey,1))} aria-label={dateControlLabels.next} data-reading-date-next>{dateControlLabels.next} →</a>
       </div>
 
       <nav class="reading-day-strip" aria-label={c.dayLabel}>
@@ -527,6 +543,7 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300, s
     dateKey,
     todayKey,
     activeDay,
+    activeWeek,
     readingPlaylistId,
     readingVideoIds,
     sundayOverviewPlaylistId,
@@ -553,48 +570,75 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300, s
       localStorage.removeItem("truthForLifeMissionReadingPlan:ko");
       sessionStorage.removeItem("truthForLifeMissionAnnualDateNav:ko");
     } catch {}
-    const savedWeekStorageKey = `truthForLifeMissionBibleReadingBaseWeek:${lang}`;
-    const dateToUTC = (value) => new Date(`${value}T00:00:00Z`);
+    // A saved starting week is anchored to a real Sunday so it progresses each
+    // week even if the site is not opened. All language editions share it.
+    const savedWeekStorageKey = "truthForLifeMissionBibleReadingSchedule:v2";
+    const legacyKey = `truthForLifeMissionBibleReadingBaseWeek:${lang}`;
+    const dateToUTC = value => new Date(`${value}T00:00:00Z`);
+    const isDateKey = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+      !Number.isNaN(dateToUTC(value).getTime()) && dateToUTC(value).toISOString().slice(0,10) === value;
     const shiftDate = (value, offset) => {
       const shifted = dateToUTC(value);
       shifted.setUTCDate(shifted.getUTCDate() + offset);
       return shifted.toISOString().slice(0, 10);
     };
-    const dayDifference = (a, b) => Math.floor((dateToUTC(a).getTime() - dateToUTC(b).getTime()) / 86400000);
-    const getSundayKey = (value) => shiftDate(value, -dateToUTC(value).getUTCDay());
-    const wrapWeek = (value) => ((value - 1) % 45 + 45) % 45 + 1;
-    const weekDeltaFromToday = Math.floor(dayDifference(getSundayKey(dateKey), getSundayKey(todayKey)) / 7);
-    document.querySelectorAll("[data-auto-submit-week]").forEach((element) => {
+    const getSundayKey = value => shiftDate(value, -dateToUTC(value).getUTCDay());
+    const weekDelta = (target, origin) => Math.round((dateToUTC(getSundayKey(target)).getTime() - dateToUTC(getSundayKey(origin)).getTime()) / 604800000);
+    const wrapWeek = value => ((value - 1) % 45 + 45) % 45 + 1;
+    const validWeek = week => Number.isInteger(week) && week >= 1 && week <= 45;
+    const readSavedSchedule = () => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(savedWeekStorageKey) || "null");
+        if (saved && validWeek(saved.week) && isDateKey(saved.anchorSunday) && dateToUTC(saved.anchorSunday).getUTCDay() === 0) return saved;
+        // Old versions did not store a date. Preserve their current selection as
+        // the present week's starting point rather than guessing its past date.
+        const legacy = Number(localStorage.getItem(legacyKey));
+        if (validWeek(legacy)) {
+          const migrated = {week:legacy,anchorSunday:getSundayKey(todayKey)};
+          localStorage.setItem(savedWeekStorageKey,JSON.stringify(migrated));
+          return migrated;
+        }
+      } catch {}
+      return null;
+    };
+    const urlFor = (selectedDate, selectedWeek) => `/${lang}/bible-reading/?date=${selectedDate}${validWeek(selectedWeek)?`&week=${selectedWeek}`:""}`;
+    document.querySelectorAll("[data-auto-submit-week]").forEach(element => {
       if (!(element instanceof HTMLSelectElement)) return;
       element.addEventListener("change", () => {
-        const selectedWeek = Number(element.value);
-        if (!Number.isInteger(selectedWeek) || selectedWeek < 1 || selectedWeek > 45) return;
-        window.location.assign(`/${lang}/bible-reading/?date=${dateKey}&week=${selectedWeek}`);
+        const selectedWeek=Number(element.value);
+        if(validWeek(selectedWeek)) window.location.assign(urlFor(dateKey,selectedWeek));
       });
     });
-
-    document.querySelectorAll("[data-save-reading-week]").forEach((button) => {
+    document.querySelectorAll("[data-reading-date-picker]").forEach(element => {
+      if (!(element instanceof HTMLInputElement)) return;
+      element.addEventListener("change", () => {
+        const value=element.value;
+        if(!isDateKey(value)) return;
+        const selectedWeek=hasCustomBaseWeek ? wrapWeek(activeWeek + weekDelta(value,dateKey)) : undefined;
+        window.location.assign(urlFor(value,selectedWeek));
+      });
+    });
+    document.querySelectorAll("[data-save-reading-week]").forEach(button => {
       if (!(button instanceof HTMLButtonElement)) return;
       button.addEventListener("click", () => {
-        const select = document.querySelector("[data-auto-submit-week]");
-        if (!(select instanceof HTMLSelectElement)) return;
-        const selectedWeek = Number(select.value);
-        if (!Number.isInteger(selectedWeek) || selectedWeek < 1 || selectedWeek > 45) return;
-        const baseWeekForToday = wrapWeek(selectedWeek - weekDeltaFromToday);
-        localStorage.setItem(savedWeekStorageKey, String(baseWeekForToday));
-        button.textContent = savedWeekLabel;
-        window.setTimeout(() => {
-          button.textContent = saveWeekLabel;
-        }, 1400);
+        const select=document.querySelector("[data-auto-submit-week]");
+        const selectedWeek=Number(select?.value);
+        if(!validWeek(selectedWeek)) return;
+        try {
+          localStorage.setItem(savedWeekStorageKey,JSON.stringify({week:selectedWeek,anchorSunday:getSundayKey(dateKey)}));
+          button.textContent=savedWeekLabel;
+          window.setTimeout(()=>{button.textContent=saveWeekLabel;},1400);
+        } catch {
+          button.textContent=saveWeekLabel;
+          button.title=lang==="ko"?"이 브라우저에서 저장할 수 없습니다.":lang==="th"?"เบราว์เซอร์นี้ไม่อนุญาตให้บันทึก":"This browser does not allow saving.";
+        }
       });
     });
-
     if (!hasCustomBaseWeek) {
-      const savedWeek = Number(localStorage.getItem(savedWeekStorageKey));
-      const select = document.querySelector("[data-auto-submit-week]");
-      if (select instanceof HTMLSelectElement && Number.isInteger(savedWeek) && savedWeek >= 1 && savedWeek <= 45) {
-        const selectedWeek = wrapWeek(savedWeek + weekDeltaFromToday);
-        window.location.replace(`/${lang}/bible-reading/?date=${dateKey}&week=${selectedWeek}`);
+      const saved=readSavedSchedule();
+      if(saved) {
+        const week=wrapWeek(saved.week + weekDelta(dateKey,saved.anchorSunday));
+        window.location.replace(urlFor(dateKey,week));
       }
     }
 

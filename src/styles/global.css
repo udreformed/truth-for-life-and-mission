@@ -4653,3 +4653,11 @@ main > .learning-subnav + .page-heading { padding-top: 24px; padding-bottom: 22p
     widows: 3;
   }
 }
+
+/* 45-week date browser, separate from the saved starting-week selection. */
+.reading45-date-controls {display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin:13px 0}
+.reading45-date-controls .button {min-height:36px;font-size:13px;padding:6px 12px}
+.reading45-date-picker input {min-height:36px;padding:5px 8px;color:var(--ink);font:inherit;border:1px solid var(--line);border-radius:6px;background:#fff;max-width:100%}
+.reading45-today-link {font-weight:700;text-decoration:underline;font-size:14px;margin:0 5px}
+.visually-hidden {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:580px){.reading45-date-controls{gap:5px;margin:10px 0}.reading45-date-controls .button{font-size:11px;padding:5px 5px;min-height:32px}.reading45-date-picker input{min-height:32px;font-size:12px;padding:3px 4px}.reading45-today-link{font-size:12px;margin:0 1px}}
