@@ -3526,9 +3526,12 @@ html.modal-open body {
 }
 .site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 30px; padding-top: 46px; padding-bottom: 46px; border-top: 1px solid var(--line); }
 .site-footer p { margin: 3px 0 0; color: var(--muted); }
-.site-footer > div:first-child > strong { font-family: "Playfair Display", Georgia, serif; font-size: clamp(24px, 3vw, 32px); font-style: italic; font-weight: 600; letter-spacing: -.02em; }
-.site-footer .copyright-notice { max-width: 680px; margin-top: 16px; font-size: 12px; line-height: 1.65; }
-.footer-contact { display: inline-block; margin-left: 10px; }
+.footer-identity { width: 100%; flex: 0 0 100%; min-width: 0; }
+.footer-brand-line { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+.footer-brand-line strong { font-family: "Playfair Display", Georgia, serif; font-size: clamp(16px, 3vw, 28px); font-style: italic; font-weight: 600; letter-spacing: -.02em; }
+.footer-brand-line span { color: var(--muted); font-size: clamp(10px, 1.5vw, 14px); }
+.site-footer .copyright-notice { width: 100%; max-width: none; margin-top: 7px; padding-bottom: 2px; font-size: clamp(10px, 1.1vw, 12px); line-height: 1.65; white-space: nowrap; overflow-x: auto; scrollbar-width: thin; }
+.footer-contact { display: inline; margin-left: 8px; }
 .footer-contact a { color: var(--forest-2); font-weight: 400; text-decoration: underline; text-underline-offset: 2px; }
 .footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; color: var(--muted); }
 .footer-about-link { display: inline-block; color: var(--forest) !important; font-weight: 850; text-decoration-line: underline; text-decoration-color: var(--gold); text-decoration-thickness: 3px; text-underline-offset: 6px; }
