@@ -354,13 +354,39 @@ const languageHref = (code: Language) => {
           const shareText = [shareTitle, shareDescription, shareUrlLine].filter(Boolean).join("\n\n");
           const originalText = button.textContent ?? "";
           const copiedLabel = shareBox.dataset.copiedLabel || "Copied";
-          try {
-            await navigator.clipboard.writeText(shareText);
+          const label = button.dataset.originalLabel || originalText;
+          button.dataset.originalLabel = label;
+          const showCopied = () => {
             button.textContent = copiedLabel;
-            window.setTimeout(() => { button.textContent = originalText; }, 1600);
+            window.setTimeout(() => { button.textContent = label; }, 1600);
+          };
+          const legacyCopy = () => {
+            const field = document.createElement("textarea");
+            field.value = shareText;
+            field.readOnly = true;
+            field.style.cssText = "position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;font-size:16px;";
+            const previousFocus = document.activeElement;
+            document.body.appendChild(field);
+            let succeeded = false;
+            try {
+              field.focus();
+              field.select();
+              field.setSelectionRange(0, field.value.length);
+              succeeded = document.execCommand("copy");
+            } catch {}
+            field.remove();
+            if (previousFocus instanceof HTMLElement) {
+              try { previousFocus.focus({ preventScroll: true }); } catch { previousFocus.focus(); }
+            }
+            return succeeded;
+          };
+          try {
+            if (!navigator.clipboard?.writeText) throw new Error("Clipboard API unavailable");
+            await navigator.clipboard.writeText(shareText);
+            showCopied();
           } catch {
-            button.textContent = shareText;
-            window.setTimeout(() => { button.textContent = originalText; }, 1600);
+            if (legacyCopy()) showCopied();
+            else window.prompt(shareBox.dataset.manualCopyLabel || "Copy the link:", shareText);
           }
         });
 

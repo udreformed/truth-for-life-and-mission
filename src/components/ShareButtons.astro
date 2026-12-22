@@ -6,38 +6,23 @@ interface Props {
   url?: string;
   title?: string;
   description?: string;
-  textOnly?: boolean;
   urlLabel?: string;
 }
 
-const { lang, url = Astro.url.pathname + Astro.url.search + Astro.url.hash, title = "", description = "", textOnly = false, urlLabel = "" } = Astro.props;
+const { lang, url = Astro.url.pathname + Astro.url.search + Astro.url.hash, title = "", description = "", urlLabel = "" } = Astro.props;
 const labels = {
-  th: { heading: "แบ่งปันหน้านี้", facebook: "FB", line: "LINE", copy: "คัดลอก", copied: "คัดลอกแล้ว" },
-  ko: { heading: "이 자료 공유하기", facebook: "FB", line: "LINE", copy: "링크복사", copied: "복사됨" },
-  en: { heading: "Share this page", facebook: "FB", line: "LINE", copy: "Copy", copied: "Copied" }
+  th: { heading: "แบ่งปันหน้านี้", copy: "คัดลอกลิงก์", copied: "คัดลอกแล้ว", manual: "โปรดคัดลอกข้อความและลิงก์นี้" },
+  ko: { heading: "이 자료 공유하기", copy: "링크 복사", copied: "복사됨", manual: "아래 제목과 링크를 직접 복사하세요." },
+  en: { heading: "Share this page", copy: "Copy link", copied: "Copied", manual: "Please copy the text and link below." }
 } as const;
 const absoluteUrl = new URL(url, Astro.url.origin).toString();
 const shareTitle = title || String(Astro.props.title ?? "");
 const shareDescription = description || "";
-const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(absoluteUrl)}`;
-const lineText = [shareTitle, shareDescription].filter(Boolean).join("\n\n");
-const shareUrlLine = urlLabel ? `${urlLabel} ${absoluteUrl}` : absoluteUrl;
-const completeLineText = [lineText, shareUrlLine].filter(Boolean).join("\n\n");
-const lineUrl = textOnly
-  ? `https://line.me/R/msg/text/?${encodeURIComponent(completeLineText)}`
-  : `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(absoluteUrl)}${lineText ? `&text=${encodeURIComponent(lineText)}` : ""}`;
 const l = labels[lang];
 ---
 
-<div class="share-buttons" data-share-url={absoluteUrl} data-share-url-label={urlLabel} data-share-title={shareTitle} data-share-description={shareDescription} data-copied-label={l.copied}>
+<div class="share-buttons" data-share-url={absoluteUrl} data-share-url-label={urlLabel} data-share-title={shareTitle} data-share-description={shareDescription} data-copied-label={l.copied} data-manual-copy-label={l.manual}>
   <button class="share-button copy-share-button" type="button" data-copy-share aria-label={`${l.heading} — ${l.copy}`}>
     <span>{l.copy}</span>
   </button>
-  <a class="share-button facebook-share-button" href={facebookUrl} target="_blank" rel="noopener noreferrer" aria-label={`${l.heading} — ${l.facebook}`}>
-    <span aria-hidden="true">f</span>
-    <span>{l.facebook}</span>
-  </a>
-  <a class="share-button line-share-button" href={lineUrl} target="_blank" rel="noopener noreferrer" aria-label={`${l.heading} — ${l.line}`}>
-    <span aria-hidden="true">LINE</span>
-  </a>
 </div>
