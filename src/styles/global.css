@@ -3136,7 +3136,7 @@ html[lang="en"] .bonar-tract-list strong { font-family: "Playfair Display", Geor
 .course-playlist-card .button { margin-top: auto; }
 .course-hub { padding-bottom: 90px; }
 .course-series-list { display: grid; gap: 30px; }
-@media (min-width: 1024px) {
+@media (min-width: 1024px), (min-width: 640px) and (hover: hover) and (pointer: fine) {
   .course-series-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px;
