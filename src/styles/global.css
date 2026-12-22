@@ -3533,8 +3533,6 @@ html.modal-open body {
 .footer-brand-line strong { font-family: "Playfair Display", Georgia, serif; font-size: clamp(16px, 3vw, 28px); font-style: italic; font-weight: 600; letter-spacing: -.02em; }
 .footer-brand-line span { color: var(--muted); font-size: clamp(10px, 1.5vw, 14px); }
 .site-footer .copyright-notice { width: 100%; max-width: none; margin-top: 7px; padding-bottom: 2px; font-size: clamp(10px, 1.1vw, 12px); line-height: 1.65; white-space: nowrap; overflow-x: auto; scrollbar-width: thin; }
-.footer-contact { display: inline; margin-left: 8px; }
-.footer-contact a { color: var(--forest-2); font-weight: 400; text-decoration: underline; text-underline-offset: 2px; }
 .footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; color: var(--muted); }
 .footer-about-link { display: inline-block; color: var(--forest) !important; font-weight: 850; text-decoration-line: underline; text-decoration-color: var(--gold); text-decoration-thickness: 3px; text-underline-offset: 6px; }
 .footer-about-link:hover { color: var(--forest-2) !important; text-decoration-color: var(--forest-2); }
@@ -3609,6 +3607,19 @@ html.modal-open body {
 @media (max-width: 1023px) {
   .footer-qr-row { display: none; }
 }
+@media (min-width: 1024px), (min-width: 760px) and (hover: hover) and (pointer: fine) {
+  .site-footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    gap: 12px 24px;
+    align-items: start;
+  }
+  .site-footer .footer-identity { grid-column: 1; grid-row: 1; min-width: 0; }
+  .site-footer .footer-links { grid-column: 1; grid-row: 2; align-self: start; min-width: 0; }
+  .site-footer .footer-qr-row { display: flex; grid-column: 2; grid-row: 1 / span 2; align-self: center; justify-self: end; }
+}
+
 @media (max-width: 720px) {
   .policy-page { width: min(calc(100% - 24px), 900px); padding-top: 52px; }
   .about-page-heading {

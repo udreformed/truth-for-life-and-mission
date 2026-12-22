@@ -33,11 +33,6 @@ const copyrightCopy = {
   ko: `© ${new Date().getFullYear()} 최용진(Yongjin Choi). 모든 권리 보유. 외부 영상과 자료의 저작권은 각 원저작자에게 있습니다.`,
   en: `© ${new Date().getFullYear()} Yongjin Choi (Ajarn Dan). All rights reserved. External videos and materials remain the property of their respective copyright holders.`
 } as const;
-const contactLabel = {
-  th: "ติดต่อ",
-  ko: "문의",
-  en: "Contact"
-} as const;
 const facebookGroupLabel = {
   th: "ชุมชน Facebook",
   ko: "Facebook 사용자 모임",
@@ -148,7 +143,6 @@ const languageHref = (code: Language) => {
         <div class="footer-brand-line"><strong>{t.shortName}</strong><span>Soli Deo Gloria</span></div>
         <p class="copyright-notice">
           {copyrightCopy[lang]}
-          <span class="footer-contact">{contactLabel[lang]}: <a href="mailto:thaigodpleasing@naver.com">thaigodpleasing@naver.com</a></span>
         </p>
       </div>
       <div class="footer-links">
