@@ -4640,3 +4640,16 @@ main > .learning-subnav + .page-heading { padding-top: 24px; padding-bottom: 22p
 .reading45-languages a.active{background:#092c5e;color:#fff;border-color:#092c5e}
 .reading45-intro{margin:0;font-size:15px;color:var(--muted)}
 @media(max-width:580px){.reading45-site-header .reading45-header-inner{gap:6px;min-height:52px}.reading45-brand{gap:5px;font-size:17px}.reading45-brand img{width:38px;height:38px}.reading45-languages{gap:3px}.reading45-languages a{font-size:11px;padding:5px 4px}}
+
+/* Home gospel devotional: keep today's full text in reading order, using two
+   balanced text columns on desktop while leaving mobile a single column. */
+@media (min-width: 900px) {
+  .home-devotional-full .home-devotional-entry .devotional-body {
+    column-count: 2;
+    column-gap: 34px;
+    column-fill: balance;
+    column-rule: 1px solid var(--line);
+    orphans: 3;
+    widows: 3;
+  }
+}

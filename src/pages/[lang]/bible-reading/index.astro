@@ -472,6 +472,20 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300, s
             </div>
           </article>
         ))}
+        {lang === "ko" ? [
+          {title:"구약 개관", list:"PL7mvuIyEEiJDOUHLjBC3qXGVC7JYYcNon"},
+          {title:"신약 개관", list:"PL7mvuIyEEiJCyVBn2XZ_8CgUoWxyRvqhb"}
+        ].map(playlist => (
+          <article id={playlist.list} class="korean-bible-overview-video">
+            <h3>{playlist.title}</h3>
+            <div class="video-frame">
+              <iframe src={`https://www.youtube-nocookie.com/embed/videoseries?list=${playlist.list}&rel=0`} title={playlist.title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+            </div>
+            <div class="video-action-row">
+              <a class="button secondary playlist-link-button playlist-open-button" href={`https://www.youtube.com/playlist?list=${playlist.list}`} target="_blank" rel="noopener noreferrer">{c.playlistOpen} <span class="playlist-external-mark" aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+        )) : (
         <article class="featured bible-overview-video" id="whole-bible-overview">
           <h3>{c.wholeBibleTitle}</h3>
           <div class="video-frame">
@@ -481,6 +495,7 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300, s
             <a class="button secondary playlist-link-button playlist-open-button" href="https://www.youtube.com/playlist?list=PLxUrp4sYoRfQKfC_5HTqzn7yvYdQdcXoP" target="_blank" rel="noopener noreferrer">{c.playlistOpen} <span class="playlist-external-mark" aria-hidden="true">↗</span></a>
           </div>
         </article>
+        )}
       </div>
     </section>
 
