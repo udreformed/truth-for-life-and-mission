@@ -3136,6 +3136,15 @@ html[lang="en"] .bonar-tract-list strong { font-family: "Playfair Display", Geor
 .course-playlist-card .button { margin-top: auto; }
 .course-hub { padding-bottom: 90px; }
 .course-series-list { display: grid; gap: 30px; }
+@media (min-width: 1024px) {
+  .course-series-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    align-items: start;
+  }
+  .course-series-card { min-width: 0; }
+  .course-series-card .course-youtube-actions { flex-wrap: wrap; }
+}
 .course-series-card { padding: clamp(24px, 3vw, 30px); border: 1px solid rgba(23,63,53,.1); border-radius: 26px; background: linear-gradient(180deg, #fff, var(--surface-soft)); box-shadow: var(--shadow-soft); content-visibility: auto; contain-intrinsic-size: 560px; }
 .course-series-heading { max-width: 780px; margin-bottom: 22px; }
 .course-series-heading h2 { margin: 8px 0 10px; font-family: Georgia, "Noto Serif Thai", serif; font-size: clamp(25px,3.2vw,36px); font-weight: 550; line-height: 1.3; }
