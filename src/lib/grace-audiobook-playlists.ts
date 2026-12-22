@@ -183,7 +183,7 @@ export const graceAudiobookPlaylists = [
   {
     "slug": "church-questions",
     "list": "PLJS3_Lp0n238",
-    "video": "ajZxfUgZgfI",
+    "video": "eHGgr3pESms",
     "title": {
       "ko": "교회에 관한 질문들",
       "th": "ชุดคำถามคริสตจักร",
