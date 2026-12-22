@@ -111,6 +111,50 @@ const pageCopy = {
 } as const;
 
 const t = pageCopy[lang];
+const newRecommendations = {
+  "rta-academy": {
+    "ko": {
+      "title": "RTA · 개혁주의 온라인 신학 아카데미",
+      "description": "개혁주의 신학 입문, 주제별 교육과정, 목회자 재교육을 안내합니다. 열린 강의는 가입 없이 둘러볼 수 있고, 사이트에서 한국어·태국어를 선택할 수 있습니다.",
+      "meta": "개혁주의 신학 · 무료 온라인 강의",
+      "url": "https://rta-learning-pilot.thaigodpleasing.chatgpt.site/"
+    },
+    "th": {
+      "title": "RTA · สถาบันเทววิทยาปฏิรูปออนไลน์",
+      "description": "แนะนำบทเรียนเบื้องต้น หลักสูตรเทววิทยาปฏิรูป และการศึกษาต่อเนื่องสำหรับศิษยาภิบาล ดูบทเรียนเปิดได้โดยไม่ต้องสมัคร และเลือกภาษาไทยหรือเกาหลีได้บนเว็บไซต์",
+      "meta": "เทววิทยาปฏิรูป · บทเรียนออนไลน์ฟรี",
+      "url": "https://rta-learning-pilot.thaigodpleasing.chatgpt.site/"
+    },
+    "en": {
+      "title": "RTA · Reformed Theology Academy",
+      "description": "Explore introductory Reformed theology, structured courses and continuing education for pastors. Open lessons can be browsed without signing in; choose Korean or Thai on the site.",
+      "meta": "Reformed theology · Free online courses",
+      "url": "https://rta-learning-pilot.thaigodpleasing.chatgpt.site/"
+    }
+  },
+  "confessions-compare": {
+    "ko": {
+      "title": "신앙고백 주제별 대조",
+      "description": "일곱 개 개혁주의 신앙고백서와 교리문답을 54개 주제로 나란히 읽습니다. 한국어·태국어 본문과 성구 팝업, 편집자주를 제공합니다.",
+      "meta": "개혁주의 신앙고백 · 교리문답 비교",
+      "url": "https://confess.thaigodpleasing.chatgpt.site/"
+    },
+    "th": {
+      "title": "เปรียบเทียบคำสารภาพความเชื่อตามหัวข้อ",
+      "description": "เปรียบเทียบคำสารภาพความเชื่อและคำสอนปุจฉาวิสัชนาปฏิรูป 7 ฉบับตาม 54 หัวข้อ มีข้อความภาษาไทยและเกาหลี ข้อพระคัมภีร์ และหมายเหตุบรรณาธิการ",
+      "meta": "คำสารภาพความเชื่อปฏิรูป · เปรียบเทียบคำสอน",
+      "url": "https://confess.thaigodpleasing.chatgpt.site/?lang=th"
+    },
+    "en": {
+      "title": "Reformed Confessions Compared by Topic",
+      "description": "Read seven Reformed confessions and catechisms side by side across 54 topics, with Korean and Thai texts, Bible references and editorial notes.",
+      "meta": "Reformed confessions · Catechism comparison",
+      "url": "https://confess.thaigodpleasing.chatgpt.site/"
+    }
+  }
+};
+const academy = newRecommendations["rta-academy"][lang];
+const confessionCompare = newRecommendations["confessions-compare"][lang];
 const reading45 = {ko:{title:"45주 성경통독",description:"주일에 주간 성경 개관을 보고 월요일부터 토요일까지 45주 일정으로 성경을 통독합니다.",meta:"성경통독 · 주차별 영상과 요약"},th:{title:"อ่านพระคัมภีร์ 45 สัปดาห์",description:"เริ่มแต่ละสัปดาห์ด้วยวิดีโอภาพรวมในวันอาทิตย์ แล้วอ่านพระคัมภีร์วันจันทร์ถึงวันเสาร์ตามแผน 45 สัปดาห์",meta:"แผนอ่านพระคัมภีร์ · วิดีโอและสรุปประจำสัปดาห์"},en:{title:"45-Week Bible Reading",description:"Read the whole Bible in 45 weeks, with a Sunday overview followed by daily readings and summaries from Monday to Saturday.",meta:"Bible reading · Weekly videos and summaries"}}[lang];
 const reading45Url=`https://tflm.pages.dev/${lang}/bible-reading/`;
 const commentaryUrl = lang === "ko" ? "https://bible-66-commentary.pages.dev" : "https://bible-66-commentary.pages.dev/?lang=th";
@@ -163,6 +207,14 @@ const theologyGlossaryUrl = lang === "th"
       <article class="recommendation-share-card" id="reformed-confessions">
         <RecommendedSiteCard href={reformedConfessionsUrl} title={t.reformedConfessionsTitle} description={t.reformedConfessionsDescription} meta={t.reformedConfessionsKind} action={t.visit} imageSrc="/reformed-confessions-logo.png" imageAlt="Reformed Confessions" showArrow={lang !== "th"} hideAction />
         <ShareButtons lang={lang} url={reformedConfessionsUrl} title={t.reformedConfessionsTitle} />
+      </article>
+      <article class="recommendation-share-card" id="rta-academy">
+        <RecommendedSiteCard href={academy.url} title={academy.title} description={academy.description} meta={academy.meta} action={t.visit} imageSrc="/recommended-rta-academy.png" imageAlt={academy.title} showArrow={lang !== "th"} hideAction />
+        <ShareButtons lang={lang} url={academy.url} title={academy.title} />
+      </article>
+      <article class="recommendation-share-card" id="confessions-compare">
+        <RecommendedSiteCard href={confessionCompare.url} title={confessionCompare.title} description={confessionCompare.description} meta={confessionCompare.meta} action={t.visit} imageSrc="/recommended-confessions-compare.png" imageAlt={confessionCompare.title} showArrow={lang !== "th"} hideAction />
+        <ShareButtons lang={lang} url={confessionCompare.url} title={confessionCompare.title} />
       </article>
       <article class="recommendation-share-card" id="thai-churches">
         <RecommendedSiteCard href={thaiChurchesUrl} title={t.thaiChurchesTitle} description={t.thaiChurchesDescription} meta={t.thaiChurchesKind} action={t.visit} imageSrc="/thai-churches-logo.jpg" imageAlt="ThaiChurches.org" showArrow={lang !== "th"} hideAction />
