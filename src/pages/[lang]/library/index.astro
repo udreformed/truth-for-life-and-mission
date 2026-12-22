@@ -1031,13 +1031,13 @@ const audiobookPlaylists = [
   {
     id: "psalms-proverbs-reading-audio",
     list: lang === "ko" ? "PLAqg3Fekq2yc" : "PLHc03emoVU7M",
-    showLatest: false,
+    showLatest: true,
     title: lang === "th" ? "สดุดีและสุภาษิต · เสียงอ่าน" : lang === "ko" ? "시편과 잠언 낭독" : "Psalms and Proverbs Audio Reading",
     description: lang === "th"
       ? "เพลย์ลิสต์นี้รวบรวมเสียงอ่าน AI ของหนังสือสดุดีและสุภาษิต โดยอ้างอิงจากคำแปลแบบถอดความที่ผู้จัดทำแปลขึ้นเองอย่างใกล้ชิดกับต้นฉบับภาษาฮีบรู เพื่อช่วยให้ผู้ฟังติดตามคำอธิษฐาน การสรรเสริญ และถ้อยคำแห่งปัญญาได้ชัดเจน จะทยอยอัปโหลดตอนใหม่เพิ่มอย่างต่อเนื่อง"
       : lang === "ko"
         ? "히브리어 원문에 충실하게 직접 번역(사역)한 내용을 바탕으로 AI가 낭독한 시편·잠언 재생목록입니다. 시편의 기도와 찬양, 잠언의 지혜 말씀을 차분히 들을 수 있도록 구성했으며, 앞으로도 한 편씩 계속 올릴 예정입니다."
-        : "An audio set for Psalms and Proverbs read by AI, based on direct renderings personally translated with close attention to the Hebrew text. It is arranged for reflective listening to the prayers and praises of the Psalms and the wisdom sayings of Proverbs, and new readings will continue to be added one by one.",
+        : "Listen to Psalms and Proverbs in Korean or Thai. These AI-narrated recordings are based on the editor’s own translations from Hebrew. The player below uses the Thai Psalms playlist; use the language links to switch.",
     actionLabel: lang === "th" ? "เพลย์ลิสต์สดุดี" : lang === "ko" ? "시편 재생목록" : "Thai Psalms playlist",
     extraLinks: [
       {
@@ -2344,7 +2344,9 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300, s
                   : `https://www.youtube.com/playlist?list=${playlist.list}`;
                 const embedUrl = featuredVideoId
                   ? `https://www.youtube.com/embed/${featuredVideoId}?list=${playlist.list}&rel=0`
-                  : `https://www.youtube.com/embed?listType=playlist&list=${playlist.list}&enablejsapi=1&origin=${encodeURIComponent(Astro.url.origin)}`;
+                  : playlist.id === "psalms-proverbs-reading-audio"
+                    ? `https://www.youtube.com/embed/videoseries?list=${playlist.list}&rel=0`
+                    : `https://www.youtube.com/embed?listType=playlist&list=${playlist.list}&enablejsapi=1&origin=${encodeURIComponent(Astro.url.origin)}`;
                 return (
                   <>
               <div class="video-playlist-heading">
@@ -2373,8 +2375,15 @@ Astro.response.headers.set("Cache-Control", "public, max-age=60, s-maxage=300, s
                 {lang === "ko" && playlist.id === "god-pleasing-booklet-series-thai-audio" && (
                   <a class="button secondary playlist-link-button" href="/th/library/?type=audiobook#god-pleasing-booklet-series-thai-audio">태국어로 듣기</a>
                 )}
-                {lang === "ko" && playlist.id === "psalms-proverbs-reading-audio" && (
-                  <a class="button secondary playlist-link-button" href="/th/library/?type=audiobook#psalms-proverbs-reading-audio">태국어로 듣기</a>
+                {playlist.id === "psalms-proverbs-reading-audio" && (
+                  <nav class="video-action-row" aria-label={lang === "ko" ? "자료실 언어" : lang === "th" ? "ภาษาของคลังสื่อ" : "Library language"}>
+                    {(["ko", "th", "en"] as const).map((target) => (
+                      <a class="button secondary playlist-link-button"
+                        href={`/${target}/library/?type=audiobook#psalms-proverbs-reading-audio`}
+                        hreflang={target} lang={target} aria-current={lang === target ? "page" : undefined}
+                      >{target === "ko" ? "한국어" : target === "th" ? "ภาษาไทย" : "English"}</a>
+                    ))}
+                  </nav>
                 )}
                 {!("hideShareButtons" in playlist && playlist.hideShareButtons) && (
                   <ShareButtons lang={lang} url={playlistUrl} title={playlist.title} />
