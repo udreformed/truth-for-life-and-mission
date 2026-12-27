@@ -200,9 +200,11 @@ const languageHref = (code: Language) => {
         </footer>
       </section>
     </div>
+    {!isReading45 && (
     <button class="back-to-top-button" type="button" data-back-to-top aria-label={backToTopLabel[lang]} title={backToTopLabel[lang]} hidden>
       <span aria-hidden="true">↑</span>
     </button>
+    )}
     <script is:inline>
       (() => {
         const header = document.querySelector(".site-header");
