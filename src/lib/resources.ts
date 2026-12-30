@@ -1661,6 +1661,31 @@ async function listFallbackPublishedResources(
   );
 }
 
+// Korean Gospel devotional editions use the reviewed common source. Keep the
+// synchronized 366-day static edition available even if the shared feed is down.
+async function refreshKoreanGospelDevotional(resource: ResourceSummary, requestedDate: string): Promise<ResourceSummary> {
+  const key = requestedDate.slice(5, 10);
+  try {
+    const url = new URL("https://revival-project.pages.dev/api/gospel-devotional");
+    url.search = new URLSearchParams({ lang: "ko", date: key }).toString();
+    const response = await fetch(url, { signal: AbortSignal.timeout(1600) });
+    if (!response.ok) return resource;
+    const payload = await response.json() as {
+      schema?: number; language?: string; date?: string;
+      entry?: { title?: string; body?: string[]; prayer?: string[] };
+    };
+    const entry = payload.entry;
+    if (payload.schema !== 1 || payload.language !== "ko" || payload.date !== key ||
+        !entry || typeof entry.title !== "string" || !entry.title ||
+        !Array.isArray(entry.body) || !entry.body.length || !entry.body.every(p => typeof p === "string" && p.trim()) ||
+        !Array.isArray(entry.prayer) || !entry.prayer.length || !entry.prayer.every(p => typeof p === "string" && p.trim())) return resource;
+    return { ...resource, content_date: requestedDate, title: entry.title, summary: "",
+      body: [...entry.body, "기도", ...entry.prayer].join("\n\n") };
+  } catch {
+    return resource;
+  }
+}
+
 export async function listPublishedResources(
   language: Language,
   options: { query?: string; type?: string; audience?: string; date?: string; limit?: number } = {}
@@ -1668,6 +1693,9 @@ export async function listPublishedResources(
   if (options.type === "devotional" && options.date && !options.query) {
     const staticDevotionals = listStaticGospelDevotionals(language, options.date, options.limit ?? 3);
     if (staticDevotionals.length > 0) {
+      if (language === "ko") {
+        return [await refreshKoreanGospelDevotional(staticDevotionals[0], options.date)];
+      }
       return uniqueResources(staticDevotionals.map(applyResourcePresentation));
     }
     if (language === "en") {
@@ -1824,6 +1852,11 @@ export async function getPublishedResource(
   language: Language,
   slug: string
 ): Promise<ResourceSummary | null> {
+  if (language === "ko" && /^gospel-devotional-\d{4}-\d{2}-\d{2}$/.test(slug)) {
+    const date = slug.slice("gospel-devotional-".length);
+    const local = listStaticGospelDevotionals(language, date, 1)[0];
+    if (local) return refreshKoreanGospelDevotional(local, date);
+  }
   const staticResource = allStaticResources(language).find((item) => item.slug === slug) ?? null;
   if (staticResource) return applyResourcePresentation(staticResource);
 
