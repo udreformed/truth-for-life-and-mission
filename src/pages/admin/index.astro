@@ -19,7 +19,8 @@ Astro.response.headers.set("Cache-Control", "no-store");
           <h1>관리자 페이지</h1>
         </div>
         <div>
-          <span id="identity" class="status">Checking access…</span>
+          <span id="identity" class="status">접속 권한 확인 중…</span>
+          <button id="retry-access" class="button secondary hidden" type="button" style="margin-left:8px">다시 확인</button>
           <button id="logout" class="button secondary hidden" type="button" style="margin-left:8px">로그아웃</button>
           <a class="button secondary" href="/th/" style="margin-left:8px">사이트 보기</a>
         </div>
@@ -176,6 +177,7 @@ Astro.response.headers.set("Cache-Control", "no-store");
       const adminLogin = document.querySelector("#admin-login");
       const adminLoginForm = document.querySelector("#admin-login-form");
       const logoutButton = document.querySelector("#logout");
+      const retryAccess = document.querySelector("#retry-access");
       const localEmail = document.querySelector("#local-email");
       const identity = document.querySelector("#identity");
       const workspace = document.querySelector("#workspace");
@@ -190,8 +192,6 @@ Astro.response.headers.set("Cache-Control", "no-store");
       if (localMode) {
         localLogin.classList.remove("hidden");
         localEmail.value = localStorage.getItem("localAdminEmail") || "thaigodpleasing@naver.com";
-      } else {
-        adminLogin.classList.remove("hidden");
       }
 
       function headers(json = false) {
@@ -202,9 +202,13 @@ Astro.response.headers.set("Cache-Control", "no-store");
       }
 
       async function api(url, options = {}) {
-        const response = await fetch(url, { ...options, headers: { ...headers(Boolean(options.body && !(options.body instanceof FormData))), ...(options.headers || {}) } });
+        const response = await fetch(url, { ...options, credentials: "same-origin", headers: { ...headers(Boolean(options.body && !(options.body instanceof FormData))), ...(options.headers || {}) } });
         const data = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
+        if (!response.ok) {
+          const error = new Error(data.error || `Request failed (${response.status})`);
+          error.status = response.status;
+          throw error;
+        }
         return data;
       }
 
@@ -216,6 +220,7 @@ Astro.response.headers.set("Cache-Control", "no-store");
       }
 
       async function loadResources() {
+        retryAccess.classList.add("hidden");
         try {
           const selectedLanguage = resourceLanguageFilter.value || "all";
           const query = selectedLanguage === "all" ? "" : `?language=${encodeURIComponent(selectedLanguage)}`;
@@ -228,9 +233,12 @@ Astro.response.headers.set("Cache-Control", "no-store");
           renderList();
         } catch (error) {
           workspace.classList.add("hidden");
-          identity.textContent = "로그인 필요";
-          if (!localMode) adminLogin.classList.remove("hidden");
-          notify(error.message, true);
+          logoutButton.classList.add("hidden");
+          const needsLogin = error.status === 401;
+          identity.textContent = needsLogin ? "로그인 필요" : "접속 확인 실패";
+          if (!localMode) adminLogin.classList.toggle("hidden", !needsLogin);
+          if (!needsLogin) retryAccess.classList.remove("hidden");
+          notify(needsLogin ? "관리자 인증이 필요합니다." : "접속 권한 확인 중 문제가 발생했습니다. 다시 확인해 주세요.", true);
         }
       }
 
@@ -418,6 +426,7 @@ Astro.response.headers.set("Cache-Control", "no-store");
 
       document.querySelector("#reset-form").addEventListener("click", resetForm);
       document.querySelector("#refresh").addEventListener("click", loadResources);
+      retryAccess.addEventListener("click", loadResources);
       resourceLanguageFilter.addEventListener("change", () => {
         localStorage.setItem("adminResourceLanguage", resourceLanguageFilter.value);
         loadResources();
