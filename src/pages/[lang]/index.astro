@@ -189,7 +189,7 @@ function devotionalHomepageLabel() {
 
 function fullDevotionalShareBody(item: { summary?: string | null; body?: string | null }) {
   if (lang === "ko") {
-    if (item.body) return devotionalShareBody(item.body);
+    if (item.body) return item.body.replace(/^기도$/gm, "[기도]");
     const calendarKey = selectedDevotionalDate.slice(5);
     const imported = (koreanDevotionalShare as Record<string, { body: string }>)[calendarKey];
     if (imported?.body) return imported.body;
