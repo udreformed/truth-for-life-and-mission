@@ -2,6 +2,8 @@
 import "../styles/global.css";
 import type { Language } from "../lib/i18n";
 import { copy } from "../lib/i18n";
+import { authenticateRequest } from "../lib/auth";
+import { bindings } from "../lib/cloudflare";
 
 interface Props {
   lang: Language;
@@ -13,6 +15,23 @@ interface Props {
 
 const { lang, current, title, description, socialImage = true } = Astro.props;
 const t = copy[lang];
+// The link is rendered only after the site's existing authenticated owner
+// session is verified. Never use a client-side flag or expose the owner badge
+// in an anonymous response.
+const authHint = /(?:^|;\s*)tflm_admin_session=/.test(Astro.request.headers.get("cookie") ?? "") ||
+  !!Astro.request.headers.get("cf-access-jwt-assertion");
+let showOwnerAdminLink = false;
+Astro.response.headers.append("Vary", "Cookie, Cf-Access-Jwt-Assertion");
+if (authHint) {
+  Astro.response.headers.set("Cache-Control", "private, no-store");
+  try {
+    const owner = await authenticateRequest(Astro.request, bindings);
+    showOwnerAdminLink = owner?.role === "admin" && owner.email.toLowerCase() === "thaigodpleasing@naver.com";
+  } catch {
+    // A missing or invalid auth session must never break the public page.
+  }
+}
+
 const isReading45 = current === "bibleReading";
 const isCompactReadingFooter = isReading45 && lang === "ko";
 const reading45Recommendation = "https://mission-resources.thaigodpleasing.chatgpt.site/?lang=ko&brand=udmission#v1.eyJsIjoia28iLCJ0Ijoi7ISx6rK96rO167aA7JeQIOq0gOyLrCDsnojripQg7Y-J7Iug64-E66W8IOychO2VnCDsgqzsnbTtirgg66qo7J2MIiwibSI6ImZ1bGwiLCJpIjpbInRmbG0iLCJyZWFkaW5nMzEzIiwiY29tbWVudGFyeSIsIm92ZXJ2aWV3IiwiYXRsYXMiLCJkaXZpZGVkLWtpbmdzIiwiY29uZmVzc2lvbnMiLCJjb25mZXNzaW9ucy1jb21wYXJlIiwicnRhLWFjYWRlbXkiLCJ0aGVvMTAiLCJyZXZpdmFsIiwicmV2aXZhbC1kYWlseSIsInlvdXR1YmUtdWRtaXNzaW9uIiwibWlzc2lvbi1zdXBwb3J0LXBhZ2UiXX0";
@@ -161,10 +180,14 @@ const languageHref = (code: Language) => {
         </p>
       </div>
       {isCompactReadingFooter ? (
-        <a class="reading45-recommendation-link" href={reading45Recommendation} target="_blank" rel="noopener noreferrer">추천사이트</a>
+        <Fragment>
+          <a class="reading45-recommendation-link" href={reading45Recommendation} target="_blank" rel="noopener noreferrer">추천사이트</a>
+          {showOwnerAdminLink && <a href="/admin/" style="text-decoration:underline;text-underline-offset:3px">관리자 화면</a>}
+        </Fragment>
       ) : (
         <Fragment>
       <div class="footer-links">
+        {showOwnerAdminLink && <a href="/admin/" style="text-decoration:underline;text-underline-offset:3px">관리자 화면</a>}
         <a class="footer-about-link" href={`/${lang}/about/`}>{footerInfoCopy[lang].about}</a>
         <a href={`/${lang}/privacy/`}>{footerInfoCopy[lang].privacy}</a>
         <a href={`/${lang}/terms/`}>{footerInfoCopy[lang].terms}</a>
