@@ -76,10 +76,12 @@ export function ownerDeviceHandler(findActiveUser,transport=fetch){return async(
   if(!valid43(b.state)||!valid43(b.code))return response({error:'invalid_request'},400);
   let setup;try{setup=await unseal(k.setup,readCookie(req,SETUP),'setup')}catch{return response({error:'same_browser_required'},403)}
   if(!setup||setup.state!==b.state||setup.exp<=now()||!validMode(setup.mode)||!await proof(setup.jwk,b.signature,'ulm-owner-enroll-v1|'+b.state+'|'+b.code+'|'+setup.mode))return response({error:'same_browser_required'},403);
-  let grant;let stage='owner';try{
-   const u=await findActiveUser(db,OWNER);if(!isOwner(u))return response({error:'owner_inactive'},403);
-   stage='source';const r=await remote(transport,'exchange',{state:b.state,code:b.code,verifier:setup.verifier,mode:setup.mode});if(!r.ok)return response({error:r.status>=500?'source_registration_unavailable':'owner_verification_failed'},r.status>=500?503:403);const x=await r.json();
+  let grant;let stage='source';try{
+   // The registry diagnostic is only disclosed after the genuine source has
+   // redeemed its single-use owner code and checked its active Kakao owner.
+   const r=await remote(transport,'exchange',{state:b.state,code:b.code,verifier:setup.verifier,mode:setup.mode});if(!r.ok)return response({error:r.status>=500?'source_registration_unavailable':'owner_verification_failed'},r.status>=500?503:403);const x=await r.json();
    if(x.aud!==AUD||x.mode!==setup.mode||!validSubject(x.subject)||!valid43(x.grant)||!Number.isSafeInteger(x.expires)||x.expires<=now()||x.expires>now()+DEVICE_TTL+15)return response({error:'invalid_source_proof'},403);grant=x.grant;
+   stage='owner';const u=await findActiveUser(db,OWNER);if(!isOwner(u)){await revokeNew(transport,grant);return response({error:'owner_inactive'},403)}
    stage='registry';for(const sql of schema)await q(db,sql).run();
    const anchor=await q(db,'SELECT subject FROM ulm_owner_device_anchor WHERE slot=1').first();
    if(anchor&&anchor.subject!==x.subject){await revokeNew(transport,grant);return response({error:'owner_anchor_mismatch'},403)}
