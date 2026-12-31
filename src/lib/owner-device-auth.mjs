@@ -76,11 +76,11 @@ export function ownerDeviceHandler(findActiveUser,transport=fetch){return async(
   if(!valid43(b.state)||!valid43(b.code))return response({error:'invalid_request'},400);
   let setup;try{setup=await unseal(k.setup,readCookie(req,SETUP),'setup')}catch{return response({error:'same_browser_required'},403)}
   if(!setup||setup.state!==b.state||setup.exp<=now()||!validMode(setup.mode)||!await proof(setup.jwk,b.signature,'ulm-owner-enroll-v1|'+b.state+'|'+b.code+'|'+setup.mode))return response({error:'same_browser_required'},403);
-  let grant;try{
+  let grant;let stage='owner';try{
    const u=await findActiveUser(db,OWNER);if(!isOwner(u))return response({error:'owner_inactive'},403);
-   const r=await remote(transport,'exchange',{state:b.state,code:b.code,verifier:setup.verifier,mode:setup.mode});if(!r.ok)return response({error:'owner_verification_failed'},403);const x=await r.json();
+   stage='source';const r=await remote(transport,'exchange',{state:b.state,code:b.code,verifier:setup.verifier,mode:setup.mode});if(!r.ok)return response({error:r.status>=500?'source_registration_unavailable':'owner_verification_failed'},r.status>=500?503:403);const x=await r.json();
    if(x.aud!==AUD||x.mode!==setup.mode||!validSubject(x.subject)||!valid43(x.grant)||!Number.isSafeInteger(x.expires)||x.expires<=now()||x.expires>now()+DEVICE_TTL+15)return response({error:'invalid_source_proof'},403);grant=x.grant;
-   for(const sql of schema)await q(db,sql).run();
+   stage='registry';for(const sql of schema)await q(db,sql).run();
    const anchor=await q(db,'SELECT subject FROM ulm_owner_device_anchor WHERE slot=1').first();
    if(anchor&&anchor.subject!==x.subject){await revokeNew(transport,grant);return response({error:'owner_anchor_mismatch'},403)}
    const prior=await q(db,'SELECT * FROM ulm_owner_device_trust WHERE slot=1').first();
@@ -97,7 +97,7 @@ export function ownerDeviceHandler(findActiveUser,transport=fetch){return async(
    if(result.meta?.changes!==1){await revokeNew(transport,grant);return response({error:'device_registration_conflict'},409)}
    if(prior)await bestRevoke(k,prior,transport);
    grant=null;return response({registered:true,expires:x.expires},200,[cookie(DEVICE,await signed(k.mac,{id:raw,exp:x.expires},'device'),x.expires-now()),await activeCookie(k,scope,x.expires),cookie(SETUP,'',0),cookie('tflm_admin_session','',0),cookie('__Host-ulm_hub_session','',0)]);
-  }catch{if(grant)await revokeNew(transport,grant);return response({error:'device_registration_unavailable'},503)}
+  }catch{if(grant)await revokeNew(transport,grant);return response({error:stage==='source'?'source_registration_unavailable':stage==='owner'?'owner_registry_unavailable':'device_registry_unavailable'},503)}
  }
  if(b.action==='status'){const u=await authenticateOwnerDevice(req,env,findActiveUser,transport);return u?response({authenticated:true}):response({error:'registered_browser_required'},401)}
  if(!['challenge','verify'].includes(b.action))return response({error:'forbidden'},403);
