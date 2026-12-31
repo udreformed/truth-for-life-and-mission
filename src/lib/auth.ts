@@ -1,4 +1,5 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
+import { authenticateOwnerDevice } from "./owner-device-auth.mjs";
 
 const ADMIN_COOKIE = "tflm_admin_session";
 const SESSION_LIFETIME_SECONDS = 60 * 60 * 12;
@@ -19,6 +20,9 @@ export async function authenticateRequest(
     if (!email) return null;
     return findActiveUser(bindings.DB, email);
   }
+
+  const trusted = await authenticateOwnerDevice(request, bindings, findActiveUser);
+  if (trusted) return trusted;
 
   const token = request.headers.get("cf-access-jwt-assertion");
   const teamDomain = bindings.ACCESS_TEAM_DOMAIN;

@@ -45,6 +45,16 @@ Astro.response.headers.set("X-Robots-Tag", "noindex,nofollow,noarchive");
         </form>
       </section>
 
+      <section id="owner-device-panel" class="panel local-login" hidden>
+        <h2>이 브라우저만 통합 관리자 등록</h2>
+        <p>313 카카오 소유자 인증을 한 번 승인하면 이 브라우저에만 최대 30일간 비밀번호 없이 접속할 수 있습니다. 기존 등록 브라우저는 자동 교체되지 않습니다.</p>
+        <p id="owner-device-notice" role="status"></p>
+        <div class="field-row">
+          <button type="button" id="owner-device-enroll" class="button">이 브라우저 등록</button>
+          <button type="button" id="owner-device-recover" class="button secondary">기존 등록 해제 후 브라우저 변경</button>
+        </div>
+        <p class="admin-muted">브라우저 프로필의 보안 키로 등록합니다. 브라우저 데이터 삭제, 313 로그아웃 또는 소유자 권한 변경 시 다시 인증해야 합니다.</p>
+      </section>
       <section id="local-login" class="panel local-login hidden">
         <h2>로컬 테스트 접속</h2>
         <div class="field-row">
@@ -217,7 +227,8 @@ Astro.response.headers.set("X-Robots-Tag", "noindex,nofollow,noarchive");
       }
 
       async function api(url, options = {}) {
-        const response = await fetch(url, { ...options, credentials: "same-origin", headers: { ...headers(Boolean(options.body && !(options.body instanceof FormData))), ...(options.headers || {}) } });
+        const deviceProof = await window.ulmOwnerDeviceHeaders?.(url, options.method || "GET") || {};
+        const response = await fetch(url, { ...options, credentials: "same-origin", headers: { ...headers(Boolean(options.body && !(options.body instanceof FormData))), ...(options.headers || {}), ...deviceProof } });
         const data = await response.json().catch(() => ({}));
         if (!response.ok) {
           const error = new Error(data.error || `Request failed (${response.status})`);
@@ -257,6 +268,7 @@ Astro.response.headers.set("X-Robots-Tag", "noindex,nofollow,noarchive");
           identity.textContent = needsLogin ? "로그인 필요" : "접속 확인 실패";
           if (!localMode) adminLogin.classList.toggle("hidden", !needsLogin);
           if (!needsLogin) retryAccess.classList.remove("hidden");
+          if (needsLogin && !localMode) window.dispatchEvent(new Event("owner-device-reauth"));
           notify(needsLogin ? "관리자 인증이 필요합니다." : "접속 권한 확인 중 문제가 발생했습니다. 다시 확인해 주세요.", true);
         }
       }
@@ -462,6 +474,7 @@ Astro.response.headers.set("X-Robots-Tag", "noindex,nofollow,noarchive");
           });
           document.querySelector("#admin-password").value = "";
           notify("로그인되었습니다.");
+          window.dispatchEvent(new Event("owner-device-logout"));
           await loadResources();
         } catch (error) {
           notify(error.message, true);
@@ -470,6 +483,7 @@ Astro.response.headers.set("X-Robots-Tag", "noindex,nofollow,noarchive");
       logoutButton.addEventListener("click", async () => {
         delete document.querySelector("#owner-hub").dataset.verified;window.dispatchEvent(new Event("owner-hub-clear"));
         await api("/api/admin/login", { method: "DELETE" });
+        window.dispatchEvent(new Event("owner-device-logout"));
         workspace.classList.add("hidden");
         logoutButton.classList.add("hidden");
         adminLogin.classList.remove("hidden");
@@ -481,8 +495,10 @@ Astro.response.headers.set("X-Robots-Tag", "noindex,nofollow,noarchive");
         loadResources();
       });
 
+      window.addEventListener("owner-device-authenticated", () => loadResources());
       loadResources();
     </script>
+    <script type="module" src="/admin-owner-device.js" is:inline></script>
     <script is:inline type="module" src="/admin-hub.js"></script>
     <link rel="stylesheet" href="/admin-hub.css">
   </body>
