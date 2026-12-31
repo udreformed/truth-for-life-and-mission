@@ -1,0 +1,39 @@
+const label={statistics:'TFLM · 복음 자료',rta:'RTA · 신학 아카데미','313':'313 · 성경통독'};
+let version=0;
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=String(text);if(cls)e.className=cls;return e};
+const number=n=>Number.isSafeInteger(n)&&n>=0?new Intl.NumberFormat('ko-KR').format(n):'미확인';
+const card=(hub,site)=>hub.querySelector('[data-hub-overview="'+site+'"]');
+const heading=(root,site)=>{root.replaceChildren(el('h4',label[site]));};
+const detail=(root,text,open,site)=>{const b=el('button',text,'button secondary');b.type='button';b.onclick=()=>open(site);root.append(b)};
+const metrics=(root,items)=>{const grid=el('div',null,'hub-metrics');for(const [title,value] of items){const d=el('div');d.append(el('span',title),el('strong',number(value)));grid.append(d)}root.append(grid)};
+const note=(root,text)=>root.append(el('p',text,'hub-note'));
+export function clearOverview(hub){version++;for(const site in label)card(hub,site)?.replaceChildren()}
+export async function mountOverview(hub,api,connected,open){
+ const n=++version,still=()=>n===version&&!hub.hidden;
+ const redraw=(site)=>{const root=card(hub,site);heading(root,site);return root};
+ for(const site in label)note(redraw(site),'집계 확인 중…');
+ const rpc=(site,operation,query)=>api({action:'rpc',site,operation,method:'GET',query,view:'overview'});
+ const render=async site=>{
+  if(site!=='statistics'&&!connected[site]){const root=redraw(site);note(root,'기존 관리자 연결 필요 · 집계 미확인');detail(root,'관리자 연결',open,site);return}
+  try{
+   if(site==='statistics'){
+    const url='/api/admin/statistics?period=month&view=overview',proof=await window.ulmOwnerDeviceHeaders?.(url,'GET')||{};
+    const res=await fetch(url,{credentials:'same-origin',cache:'no-store',headers:proof}),d=await res.json();if(!res.ok)throw Error('unavailable');if(!still())return;
+    const root=redraw(site);metrics(root,[['이번 달 방문(기록분)',d.metrics.visits],['이번 달 페이지 열람',d.metrics.pages],['이번 달 PDF 이용',d.metrics.downloads]]);
+    const v=d.coverage.visitors;note(root,v.observedDays?'방문 기록 '+v.observedDays+'일 관측 · 연속 수집 미검증':'방문 기록 범위 미확인 · 0으로 추정하지 않음');
+    const observed=Array.isArray(d.recentDays)?d.recentDays.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.day)&&Number.isSafeInteger(x.count)&&x.count>=0):[];if(observed.length)note(root,'최근 관측일 방문: '+observed.map(x=>x.day.slice(5)+' '+number(x.count)).join(' · '));
+    detail(root,'자료 관리',open,'tflm');detail(root,'이용 통계 상세',open,site);
+   }else if(site==='rta'){
+    const d=await rpc(site,'stats',{days:'7'});if(!still())return;
+    const root=redraw(site);const recent=Array.isArray(d.daily)&&d.daily.every(x=>Number.isSafeInteger(x.signups)&&x.signups>=0)?d.daily.reduce((sum,x)=>sum+x.signups,0):null;
+    metrics(root,[['전체 회원',d.progress.total],['최근 7일 신규 가입',recent],['수락 과정 수강 중',d.progress.studying],['수락 과정 완료 회원',d.progress.finished],['멘토 과정 수락 대기',d.matching.pending]]);
+    note(root,'입문·맛보기 개인 브라우저 진도 제외');detail(root,'회원·멘토·공지 관리',open,site);
+   }else{
+    const d=await rpc(site,'readings',{date:'',ko_page:'1',th_page:'1'});if(!still())return;
+    const root=redraw(site);metrics(root,[['한국어판 본인 모임 가입',d.ko.total],['한국어판 공개 완료',d.ko.completed],['태국어판 가입',d.th.total],['태국어판 공개 완료',d.th.completed]]);
+    note(root,'조회일 '+d.date+' · 중복 가입자는 합산하지 않음');detail(root,'통독 회원·완료 상세',open,site);
+   }
+  }catch(err){if(!still())return;const root=redraw(site);note(root,err?.status===401||err?.status===403?'관리자 연결 재확인 필요 · 집계 미확인':'집계 연결 실패 · 수치 미확인');if(site==='statistics')detail(root,'자료 관리',open,'tflm');detail(root,site==='statistics'?'이용 통계 상세':'다시 연결 / 상세',open,site)}
+ };
+ await Promise.all(Object.keys(label).map(render));
+}

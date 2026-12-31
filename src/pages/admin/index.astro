@@ -47,13 +47,13 @@ Astro.response.headers.set("X-Robots-Tag", "noindex,nofollow,noarchive");
 
       <section id="owner-device-panel" class="panel local-login" hidden>
         <h2>이 브라우저만 통합 관리자 등록</h2>
-        <p>313 카카오 소유자 인증을 한 번 승인하면 이 브라우저에만 최대 30일간 비밀번호 없이 접속할 수 있습니다. 기존 등록 브라우저는 자동 교체되지 않습니다.</p>
+        <p>313 카카오 소유자 인증을 한 번 승인하면 이 브라우저에만 별도 기간 제한 없이 비밀번호 없이 접속할 수 있습니다. 짧은 세션은 등록된 키로 갱신합니다. 기존 등록 브라우저는 자동 교체되지 않습니다.</p>
         <p id="owner-device-notice" role="status"></p>
         <div class="field-row">
           <button type="button" id="owner-device-enroll" class="button">이 브라우저 등록</button>
           <button type="button" id="owner-device-recover" class="button secondary">기존 등록 해제 후 브라우저 변경</button>
         </div>
-        <p class="admin-muted">브라우저 프로필의 보안 키로 등록합니다. 브라우저 데이터 삭제, 313 로그아웃 또는 소유자 권한 변경 시 다시 인증해야 합니다.</p>
+        <p class="admin-muted">브라우저 프로필의 보안 키로 등록합니다. 브라우저 등록 키 삭제, 313 소유자 로그아웃 또는 소유자 권한 변경 시 다시 인증해야 합니다. 313·RTA 데이터 연결은 별도 승인입니다.</p>
       </section>
       <section id="local-login" class="panel local-login hidden">
         <h2>로컬 테스트 접속</h2>
@@ -71,12 +71,22 @@ Astro.response.headers.set("X-Robots-Tag", "noindex,nofollow,noarchive");
       <section id="owner-hub" hidden aria-label="사이트 통합 관리자">
         <h2>사이트 통합 관리자</h2>
         <p class="hub-note">TFLM · 개혁주의 온라인 신학 아카데미(RTA) · 313 성경통독</p>
-        <nav class="hub-tabs" aria-label="관리할 사이트">
-          <button type="button" data-hub-tab="tflm" aria-selected="true">TFLM · 자료 관리</button>
+        <section id="hub-overview" aria-label="세 사이트 주요 현황">
+          <div class="hub-overview-head"><h3>한눈에 보는 운영 현황</h3><button type="button" id="hub-overview-refresh" class="button secondary">전체 새로고침</button></div>
+          <div class="hub-overview-grid">
+            <section class="hub-card" data-hub-overview="statistics" aria-label="TFLM 주요 현황"></section>
+            <section class="hub-card" data-hub-overview="rta" aria-label="RTA 주요 현황"></section>
+            <section class="hub-card" data-hub-overview="313" aria-label="313 주요 현황"></section>
+          </div>
+        </section>
+        <nav class="hub-tabs" aria-label="필요한 상세 관리 열기">
+          <button type="button" data-hub-tab="tflm" aria-selected="false">TFLM · 자료 관리</button>
+          <button type="button" data-hub-tab="statistics" aria-selected="false">TFLM · 이용 통계</button>
           <button type="button" data-hub-tab="rta" aria-selected="false">RTA · 회원·학습 관리</button>
           <button type="button" data-hub-tab="313" aria-selected="false">313 · 통독 관리</button>
         </nav>
         <div data-hub-panel="tflm"></div>
+        <section data-hub-panel="statistics" class="hub-panel" hidden><h3>TFLM 방문 통계</h3><div data-hub-content="statistics"></div></section>
         <section data-hub-panel="rta" class="hub-panel" hidden><h3>RTA 관리자</h3><div data-hub-content="rta"></div></section>
         <section data-hub-panel="313" class="hub-panel" hidden><h3>313 통독 관리자</h3><div data-hub-content="313"></div></section>
       </section>
@@ -255,7 +265,7 @@ Astro.response.headers.set("X-Robots-Tag", "noindex,nofollow,noarchive");
           identity.textContent = `${data.user.email} · ${data.user.role}`;
           workspace.classList.remove("hidden");
           const ownerHub=document.querySelector("#owner-hub");
-          if(!localMode && data.user.role==="admin" && data.user.email.toLowerCase()==="thaigodpleasing@naver.com"){ownerHub.dataset.verified="yes";window.dispatchEvent(new Event("owner-hub-ready"));}
+          if(!localMode && data.user.role==="admin" && data.user.email.toLowerCase()==="thaigodpleasing@naver.com"){ownerHub.dataset.verified="yes";window.dispatchEvent(new Event("owner-hub-ready"));if(!ownerHub.hidden&&ownerHub.dataset.detail!=="tflm")workspace.classList.add("hidden");}
           else {delete ownerHub.dataset.verified;window.dispatchEvent(new Event("owner-hub-clear"));}
           adminLogin.classList.add("hidden");
           if (!localMode) logoutButton.classList.remove("hidden");

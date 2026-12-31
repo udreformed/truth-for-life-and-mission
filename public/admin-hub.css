@@ -2,7 +2,7 @@
 #owner-hub{margin:20px 0;color:#1f3656}
 #owner-hub h2{margin:0 0 5px;font-size:22px}
 #owner-hub .hub-note{font-size:14px;color:#53647b;line-height:1.55}
-#owner-hub .hub-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+#owner-hub .hub-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
 #owner-hub .hub-tabs button{font:inherit;padding:12px 8px;border:1px solid #bcc9db;border-radius:0;background:#fff;color:#1f3656;cursor:pointer}
 #owner-hub .hub-tabs button[aria-selected=true]{background:#263e61;color:white;border-color:#263e61;font-weight:700}
 #owner-hub .hub-panel,#owner-hub .hub-card{min-width:0;border:1px solid #c9d3e0;background:white;padding:16px}
@@ -26,3 +26,12 @@
 #owner-hub .hub-rta .small,#owner-hub .hub-rta .muted{font-size:13px;color:#58687d}
 #owner-hub .hub-rta .rta-mentor-pre{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:760px){#owner-hub .hub-grid,#owner-hub .hub-rta .rta-mentor-two{grid-template-columns:1fr}#owner-hub .hub-tabs{gap:4px}#owner-hub .hub-tabs button{padding:10px 5px;font-size:13px}#owner-hub .hub-panel,#owner-hub .hub-card{padding:10px}}
+
+@media(max-width:640px){#owner-hub .hub-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#owner-hub .hub-overview-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center}
+#owner-hub .hub-overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#owner-hub .hub-overview-grid h4{margin:0 0 10px;font-size:17px}
+#owner-hub .hub-overview-grid .hub-metrics strong{font-size:20px}
+#owner-hub .hub-overview-grid .button{margin:5px 4px 0 0}
+@media(max-width:840px){#owner-hub .hub-overview-grid{grid-template-columns:1fr}}

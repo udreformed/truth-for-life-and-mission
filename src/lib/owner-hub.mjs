@@ -67,6 +67,10 @@ export function ownerHubHandler(authenticate,transport=fetch){
    const res=await remote(site,'rpc',{operation:b.operation,method:b.method,query:b.query,payload:b.payload},grant,transport);
    if(res.status===401||res.status===403)return j({error:'connection_required'},res.status);
    if(!/^application\/json(?:;|$)/i.test(res.headers.get('content-type')||''))return j({error:'upstream_unavailable'},503);
+   if(b.view==='overview'&&site==='313'&&b.operation==='readings'&&b.method==='GET'&&res.ok){
+     const data=await res.json();const aggregate=d=>({total:d.total,completed:d.completed,admins:d.admins});
+     return j({date:data.date,ko:aggregate(data.ko),th:aggregate(data.th)});
+   }
    return new Response(res.body,{status:res.status,headers});
   }catch{return j({error:'hub_unavailable'},503)}
  };
