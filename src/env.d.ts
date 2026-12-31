@@ -14,4 +14,6 @@ interface CloudflareEnv {
   ACCESS_AUD: string;
   ADMIN_PASSWORD?: string;
   ADMIN_SESSION_SECRET?: string;
+  HUB_STORAGE_KEY?: string;
 }
+

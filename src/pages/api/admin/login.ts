@@ -8,6 +8,14 @@ import {
 } from "../../../lib/auth";
 import { bindings } from "../../../lib/cloudflare";
 import { error, json } from "../../../lib/http";
+import { clearOwnerHubCookie } from "../../../lib/owner-hub.mjs";
+
+function sessionHeaders(session: string): Headers {
+  const headers = new Headers();
+  headers.append("Set-Cookie", session);
+  headers.append("Set-Cookie", clearOwnerHubCookie());
+  return headers;
+}
 
 export const POST: APIRoute = async ({ request }) => {
   let body: { email?: unknown; password?: unknown };
@@ -28,11 +36,11 @@ export const POST: APIRoute = async ({ request }) => {
   const token = await createAdminSessionToken(user.email, secret);
   return json(
     { ok: true, user },
-    { headers: { "set-cookie": adminSessionCookie(token) } }
+    { headers: sessionHeaders(adminSessionCookie(token)) }
   );
 };
 
 export const DELETE: APIRoute = async () => json(
   { ok: true },
-  { headers: { "set-cookie": clearAdminSessionCookie() } }
+  { headers: sessionHeaders(clearAdminSessionCookie()) }
 );

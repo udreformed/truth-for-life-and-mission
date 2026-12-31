@@ -1,0 +1,28 @@
+#owner-hub[hidden],#owner-hub [hidden]{display:none!important}
+#owner-hub{margin:20px 0;color:#1f3656}
+#owner-hub h2{margin:0 0 5px;font-size:22px}
+#owner-hub .hub-note{font-size:14px;color:#53647b;line-height:1.55}
+#owner-hub .hub-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+#owner-hub .hub-tabs button{font:inherit;padding:12px 8px;border:1px solid #bcc9db;border-radius:0;background:#fff;color:#1f3656;cursor:pointer}
+#owner-hub .hub-tabs button[aria-selected=true]{background:#263e61;color:white;border-color:#263e61;font-weight:700}
+#owner-hub .hub-panel,#owner-hub .hub-card{min-width:0;border:1px solid #c9d3e0;background:white;padding:16px}
+#owner-hub .hub-controls,#owner-hub .hub-rta .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+#owner-hub .hub-grid,#owner-hub .hub-rta .rta-mentor-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#owner-hub .hub-metrics,#owner-hub .hub-rta .admin-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+#owner-hub .hub-metrics div,#owner-hub .hub-rta .admin-stats div{padding:10px;background:#eef3fa}
+#owner-hub .hub-metrics span,#owner-hub .hub-rta .admin-stats span{display:block;font-size:13px;color:#53647b}
+#owner-hub .hub-metrics strong,#owner-hub .hub-rta .admin-stats strong{display:block;font-size:23px}
+#owner-hub table{width:100%;border-collapse:collapse;font-size:14px}
+#owner-hub td,#owner-hub th{padding:8px 5px;border-bottom:1px solid #d5dfeb;text-align:left;overflow-wrap:anywhere}
+#owner-hub th{background:#edf2f9}
+#owner-hub .hub-table-scroll{overflow-x:auto}
+#owner-hub input,#owner-hub button,#owner-hub select,#owner-hub textarea{max-width:100%;border-radius:0}
+#owner-hub .hub-rta .stack{display:grid;gap:10px}
+#owner-hub .hub-rta .btn{display:inline-block;padding:8px 12px;border:1px solid #263e61;border-radius:0;background:#263e61;color:#fff;font:inherit;cursor:pointer}
+#owner-hub .hub-rta .btn.secondary{background:#fff;color:#263e61}
+#owner-hub .hub-rta .admin-members,#owner-hub .hub-rta .rta-notice-list{list-style:none;padding:0;display:grid;gap:8px}
+#owner-hub .hub-rta .admin-members li,#owner-hub .hub-rta .rta-notice-list li,#owner-hub .hub-rta .rta-mentor-panel{border:1px solid #ccd7e4;padding:12px;display:grid;gap:6px;overflow-wrap:anywhere}
+#owner-hub .hub-rta .rta-mentor-form label,#owner-hub .hub-rta .account-field{display:grid;gap:4px}
+#owner-hub .hub-rta .small,#owner-hub .hub-rta .muted{font-size:13px;color:#58687d}
+#owner-hub .hub-rta .rta-mentor-pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:760px){#owner-hub .hub-grid,#owner-hub .hub-rta .rta-mentor-two{grid-template-columns:1fr}#owner-hub .hub-tabs{gap:4px}#owner-hub .hub-tabs button{padding:10px 5px;font-size:13px}#owner-hub .hub-panel,#owner-hub .hub-card{padding:10px}}

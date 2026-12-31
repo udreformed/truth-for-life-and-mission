@@ -1,6 +1,9 @@
 ---
 import "../../styles/global.css";
-Astro.response.headers.set("Cache-Control", "no-store");
+Astro.response.headers.set("Cache-Control", "private, no-store, max-age=0");
+Astro.response.headers.set("X-Frame-Options", "DENY");
+Astro.response.headers.set("Referrer-Policy", "no-referrer");
+Astro.response.headers.set("X-Robots-Tag", "noindex,nofollow,noarchive");
 ---
 
 <!doctype html>
@@ -55,6 +58,18 @@ Astro.response.headers.set("Cache-Control", "no-store");
 
       <div id="message" class="notice hidden" role="status"></div>
 
+      <section id="owner-hub" hidden aria-label="사이트 통합 관리자">
+        <h2>사이트 통합 관리자</h2>
+        <p class="hub-note">TFLM · 개혁주의 온라인 신학 아카데미(RTA) · 313 성경통독</p>
+        <nav class="hub-tabs" aria-label="관리할 사이트">
+          <button type="button" data-hub-tab="tflm" aria-selected="true">TFLM · 자료 관리</button>
+          <button type="button" data-hub-tab="rta" aria-selected="false">RTA · 회원·학습 관리</button>
+          <button type="button" data-hub-tab="313" aria-selected="false">313 · 통독 관리</button>
+        </nav>
+        <div data-hub-panel="tflm"></div>
+        <section data-hub-panel="rta" class="hub-panel" hidden><h3>RTA 관리자</h3><div data-hub-content="rta"></div></section>
+        <section data-hub-panel="313" class="hub-panel" hidden><h3>313 통독 관리자</h3><div data-hub-content="313"></div></section>
+      </section>
       <div id="workspace" class="admin-grid hidden">
         <section class="panel">
           <div class="admin-help-box">
@@ -228,11 +243,15 @@ Astro.response.headers.set("Cache-Control", "no-store");
           resources = data.resources || [];
           identity.textContent = `${data.user.email} · ${data.user.role}`;
           workspace.classList.remove("hidden");
+          const ownerHub=document.querySelector("#owner-hub");
+          if(!localMode && data.user.role==="admin" && data.user.email.toLowerCase()==="thaigodpleasing@naver.com"){ownerHub.dataset.verified="yes";window.dispatchEvent(new Event("owner-hub-ready"));}
+          else {delete ownerHub.dataset.verified;window.dispatchEvent(new Event("owner-hub-clear"));}
           adminLogin.classList.add("hidden");
           if (!localMode) logoutButton.classList.remove("hidden");
           renderList();
         } catch (error) {
           workspace.classList.add("hidden");
+          delete document.querySelector("#owner-hub").dataset.verified;window.dispatchEvent(new Event("owner-hub-clear"));
           logoutButton.classList.add("hidden");
           const needsLogin = error.status === 401;
           identity.textContent = needsLogin ? "로그인 필요" : "접속 확인 실패";
@@ -449,6 +468,7 @@ Astro.response.headers.set("Cache-Control", "no-store");
         }
       });
       logoutButton.addEventListener("click", async () => {
+        delete document.querySelector("#owner-hub").dataset.verified;window.dispatchEvent(new Event("owner-hub-clear"));
         await api("/api/admin/login", { method: "DELETE" });
         workspace.classList.add("hidden");
         logoutButton.classList.add("hidden");
@@ -463,5 +483,7 @@ Astro.response.headers.set("Cache-Control", "no-store");
 
       loadResources();
     </script>
+    <script is:inline type="module" src="/admin-hub.js"></script>
+    <link rel="stylesheet" href="/admin-hub.css">
   </body>
 </html>
