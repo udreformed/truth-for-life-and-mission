@@ -19,6 +19,24 @@ Astro.response.headers.set("X-Robots-Tag", "noindex,nofollow,noarchive");
     <meta name="robots" content="noindex,nofollow" />
     <title>관리자 · Truth for Life and Mission</title>
     <style is:global>
+      .admin-shell { padding-top:16px; }
+      .admin-shell > #owner-hub { margin-top:0; }
+      .admin-top { align-items:center; gap:12px; margin-bottom:12px; }
+      .admin-top .admin-heading { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; min-width:0; }
+      .admin-top h1 { font-size:23px; line-height:1.2; white-space:nowrap; }
+      #hub-overview-context { font-size:14px; color:var(--muted); white-space:nowrap; }
+      .admin-top .admin-controls { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:6px 10px; min-width:0; }
+      .admin-top .admin-controls .button { min-height:34px; padding:6px 10px; font-size:13px; margin-left:0 !important; white-space:nowrap; }
+      .admin-top .admin-controls .status { font-size:13px; overflow-wrap:anywhere; min-width:0; }
+      .admin-top [hidden] { display:none; }
+      @media(max-width:760px) {
+        .admin-shell { padding-top:12px; }
+        .admin-top { align-items:flex-start; gap:8px; }
+        .admin-top .admin-heading { gap:4px 10px; }
+        .admin-top h1 { font-size:20px; }
+        #hub-overview-context { font-size:12px; }
+        .admin-top .admin-controls { justify-content:flex-start; max-width:100%; gap:6px 8px; }
+      }
       #admin-return { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px 12px; margin-top:8px; max-width:100%; }
       #admin-return[hidden] { display:none; }
       #admin-return .admin-return-link { font-size:13px; white-space:nowrap; }
@@ -28,11 +46,12 @@ Astro.response.headers.set("X-Robots-Tag", "noindex,nofollow,noarchive");
   <body>
     <main class="admin-shell">
       <header class="admin-top">
-        <div>
-          <p class="eyebrow">Truth for Life and Mission</p>
-          <h1>관리자 페이지</h1>
+        <div class="admin-heading">
+          <h1>사이트 통합 관리자</h1>
+          <span id="hub-overview-context" hidden>한눈에 보는 운영 현황</span>
         </div>
-        <div>
+        <div class="admin-controls">
+          <button type="button" id="hub-overview-refresh" class="button secondary" hidden>전체 새로고침</button>
           <span id="identity" class="status">접속 권한 확인 중…</span>
           <button id="retry-access" class="button secondary hidden" type="button" style="margin-left:8px">다시 확인</button>
           <button id="logout" class="button secondary hidden" type="button" style="margin-left:8px">로그아웃</button>
@@ -113,10 +132,7 @@ Astro.response.headers.set("X-Robots-Tag", "noindex,nofollow,noarchive");
       <div id="message" class="notice hidden" role="status"></div>
 
       <section id="owner-hub" hidden aria-label="사이트 통합 관리자">
-        <h2>사이트 통합 관리자</h2>
-        <p class="hub-note">TFLM · 개혁주의 온라인 신학 아카데미(RTA) · 313 성경통독</p>
-        <section id="hub-overview" aria-label="세 사이트 주요 현황">
-          <div class="hub-overview-head"><h3>한눈에 보는 운영 현황</h3><button type="button" id="hub-overview-refresh" class="button secondary">전체 새로고침</button></div>
+        <section id="hub-overview" aria-label="한눈에 보는 운영 현황">
           <div class="hub-overview-grid">
             <section class="hub-card" data-hub-overview="statistics" aria-label="TFLM 주요 현황"></section>
             <section class="hub-card" data-hub-overview="rta" aria-label="RTA 주요 현황"></section>
