@@ -22,7 +22,7 @@ export async function mountOverview(hub,api,connected,open){
     const root=redraw(site);metrics(root,[['이번 달 방문(기록분)',d.metrics.visits],['이번 달 페이지 열람',d.metrics.pages],['이번 달 PDF 이용',d.metrics.downloads]]);
     const v=d.coverage.visitors;note(root,v.observedDays?'방문 기록 '+v.observedDays+'일 관측 · 연속 수집 미검증':'방문 기록 범위 미확인 · 0으로 추정하지 않음');
     const observed=Array.isArray(d.recentDays)?d.recentDays.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.day)&&Number.isSafeInteger(x.count)&&x.count>=0):[];if(observed.length)note(root,'최근 관측일 방문: '+observed.map(x=>x.day.slice(5)+' '+number(x.count)).join(' · '));
-    detail(root,'자료 관리',open,'tflm');detail(root,'이용 통계 상세',open,site);
+    detail(root,'이용 통계 상세',open,site);
    }else if(site==='rta'){
     const d=await rpc(site,'stats',{days:'7'});if(!still())return;
     const root=redraw(site);const recent=Array.isArray(d.daily)&&d.daily.every(x=>Number.isSafeInteger(x.signups)&&x.signups>=0)?d.daily.reduce((sum,x)=>sum+x.signups,0):null;
@@ -33,7 +33,7 @@ export async function mountOverview(hub,api,connected,open){
     const root=redraw(site);metrics(root,[['한국어판 본인 모임 가입',d.ko.total],['한국어판 공개 완료',d.ko.completed],['태국어판 가입',d.th.total],['태국어판 공개 완료',d.th.completed]]);
     note(root,'조회일 '+d.date+' · 중복 가입자는 합산하지 않음');detail(root,'통독 회원·완료 상세',open,site);
    }
-  }catch(err){if(!still())return;const root=redraw(site);note(root,err?.status===401||err?.status===403?'관리자 연결 재확인 필요 · 집계 미확인':'집계 연결 실패 · 수치 미확인');if(site==='statistics')detail(root,'자료 관리',open,'tflm');detail(root,site==='statistics'?'이용 통계 상세':'다시 연결 / 상세',open,site)}
+  }catch(err){if(!still())return;const root=redraw(site);note(root,err?.status===401||err?.status===403?'관리자 연결 재확인 필요 · 집계 미확인':'집계 연결 실패 · 수치 미확인');detail(root,site==='statistics'?'이용 통계 상세':'다시 연결 / 상세',open,site)}
  };
  await Promise.all(Object.keys(label).map(render));
 }

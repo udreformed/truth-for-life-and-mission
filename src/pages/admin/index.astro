@@ -80,12 +80,10 @@ Astro.response.headers.set("X-Robots-Tag", "noindex,nofollow,noarchive");
           </div>
         </section>
         <nav class="hub-tabs" aria-label="필요한 상세 관리 열기">
-          <button type="button" data-hub-tab="tflm" aria-selected="false">TFLM · 자료 관리</button>
           <button type="button" data-hub-tab="statistics" aria-selected="false">TFLM · 이용 통계</button>
           <button type="button" data-hub-tab="rta" aria-selected="false">RTA · 회원·학습 관리</button>
           <button type="button" data-hub-tab="313" aria-selected="false">313 · 통독 관리</button>
         </nav>
-        <div data-hub-panel="tflm"></div>
         <section data-hub-panel="statistics" class="hub-panel" hidden><h3>TFLM 방문 통계</h3><div data-hub-content="statistics"></div></section>
         <section data-hub-panel="rta" class="hub-panel" hidden><h3>RTA 관리자</h3><div data-hub-content="rta"></div></section>
         <section data-hub-panel="313" class="hub-panel" hidden><h3>313 통독 관리자</h3><div data-hub-content="313"></div></section>
@@ -265,7 +263,7 @@ Astro.response.headers.set("X-Robots-Tag", "noindex,nofollow,noarchive");
           identity.textContent = `${data.user.email} · ${data.user.role}`;
           workspace.classList.remove("hidden");
           const ownerHub=document.querySelector("#owner-hub");
-          if(!localMode && data.user.role==="admin" && data.user.email.toLowerCase()==="thaigodpleasing@naver.com"){ownerHub.dataset.verified="yes";window.dispatchEvent(new Event("owner-hub-ready"));if(!ownerHub.hidden&&ownerHub.dataset.detail!=="tflm")workspace.classList.add("hidden");}
+          if(!localMode && data.user.role==="admin" && data.user.email.toLowerCase()==="thaigodpleasing@naver.com"){ownerHub.dataset.verified="yes";window.dispatchEvent(new Event("owner-hub-ready"));if(!ownerHub.hidden)workspace.classList.add("hidden");}
           else {delete ownerHub.dataset.verified;window.dispatchEvent(new Event("owner-hub-clear"));}
           adminLogin.classList.add("hidden");
           if (!localMode) logoutButton.classList.remove("hidden");

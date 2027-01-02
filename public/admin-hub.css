@@ -2,7 +2,7 @@
 #owner-hub{margin:20px 0;color:#1f3656}
 #owner-hub h2{margin:0 0 5px;font-size:22px}
 #owner-hub .hub-note{font-size:14px;color:#53647b;line-height:1.55}
-#owner-hub .hub-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+#owner-hub .hub-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
 #owner-hub .hub-tabs button{font:inherit;padding:12px 8px;border:1px solid #bcc9db;border-radius:0;background:#fff;color:#1f3656;cursor:pointer}
 #owner-hub .hub-tabs button[aria-selected=true]{background:#263e61;color:white;border-color:#263e61;font-weight:700}
 #owner-hub .hub-panel,#owner-hub .hub-card{min-width:0;border:1px solid #c9d3e0;background:white;padding:16px}
