@@ -4603,7 +4603,7 @@ html.modal-open body {
 }
 
 /* Main navigation: Home, Courses | Bible Reading, Library, Recommended Sites. */
-.header-inner .main-nav { grid-template-columns: minmax(0, 1.65fr) minmax(0, .85fr) minmax(0, 1.05fr); }
+.header-inner .main-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 /* Equal-width mobile navigation: match the specificity of the desktop grid. */
 @media (max-width: 860px) {
   .header-inner .main-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
