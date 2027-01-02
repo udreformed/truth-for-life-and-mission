@@ -30,6 +30,12 @@ Astro.response.headers.set("X-Robots-Tag", "noindex,nofollow,noarchive");
       .admin-account-footer { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:6px 10px; margin-top:16px; }
       .admin-account-footer .status { font-size:13px; overflow-wrap:anywhere; min-width:0; max-width:100%; }
       .admin-account-footer .button { min-height:34px; padding:6px 10px; font-size:13px; white-space:nowrap; }
+      #hub-connection-settings { margin-right:auto; max-width:100%; color:var(--forest); font-size:13px; }
+      #hub-connection-settings[hidden] { display:none; }
+      #hub-connection-settings summary { cursor:pointer; text-decoration:underline; text-underline-offset:2px; }
+      #hub-source-connections { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin-top:8px; }
+      #hub-connection-message { color:var(--muted); font-size:13px; margin:4px 0 0; }
+      #hub-connection-message:empty { display:none; }
       .admin-top [hidden] { display:none; }
       @media(max-width:760px) {
         .admin-shell { padding-top:12px; }
@@ -257,6 +263,7 @@ Astro.response.headers.set("X-Robots-Tag", "noindex,nofollow,noarchive");
         </section>
       </div>
       <footer class="admin-account-footer" aria-label="관리자 계정">
+        <details id="hub-connection-settings" hidden><summary>연결 관리</summary><div id="hub-source-connections"></div><p id="hub-connection-message" role="status" aria-live="polite"></p></details>
         <span id="identity" class="status">접속 권한 확인 중…</span>
         <button id="logout" class="button secondary hidden" type="button">로그아웃</button>
       </footer>
