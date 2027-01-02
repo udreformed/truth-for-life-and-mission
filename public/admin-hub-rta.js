@@ -253,12 +253,12 @@ async function rtaAdminBind(root,lang){
    if(!r.ok)throw Error();
    const data=await r.json(), count=data.counts;
    const stat=(value,label)=>'<div><strong>'+e(value)+'</strong><span>'+e(label)+'</span></div>';
-   panel.innerHTML='<p class="tag">'+e(t.role)+'</p><p>'+e(t.note)+'</p><div class="admin-stats">'+stat(count.total,t.all)+stat(count.recent,t.recent)+stat(count.mentorInterest,t.mentor)+'</div>'+
+   panel.innerHTML='<p class="tag">'+e(t.role)+'</p><p>'+e(t.note+(data.ownerExcluded===true?(lang==='th'?' สถิติไม่รวมบัญชีผู้ดูแลเอง แต่โปรไฟล์ยังอยู่ในรายชื่อ':lang==='en'?' Owner account excluded from statistics; its profile remains in the roster.':' 통계에서 운영자 본인 계정은 제외하며 회원 목록에는 유지합니다.') :''))+'</p><div class="admin-stats">'+stat(count.total,t.all)+stat(count.recent,t.recent)+stat(count.mentorInterest,t.mentor)+'</div>'+
    '<div class="actions"><a class="btn" href="#mentor">'+e(t.work)+'</a><a class="btn secondary" href="#notifications">'+e(t.notify)+'</a></div>'+
    rtaAdminMailLink(lang)+
    '<section id="rta-admin-usage" class="stack admin-usage" aria-labelledby="admin-usage-title"></section>'+
-   (data.members.length?'<ul class="admin-members">'+data.members.map(m=>'<li><strong>'+e(m.displayName)+'</strong><span>'+e(lv[m.level]||m.level)+'</span><span>'+e(m.tracks.map(x=>tracks[x]||x).join(' · '))+'</span><span>'+e(date(m.createdAt))+(m.mentorInterest?' · '+e(t.interest):'')+'</span><span class="small admin-member-progress">'+e((RTA_STATS_COPY[lang]||RTA_STATS_COPY.ko).memberRow(m.learning.assigned,m.learning.done,m.learning.courses))+'</span></li>').join('')+'</ul>':'<p>'+e(t.empty)+'</p>')+
-   '<div class="actions">'+(data.page>1?'<button class="btn secondary" data-admin-page="'+(data.page-1)+'">'+e(t.prev)+'</button>':'')+(data.page*data.pageSize<count.total?'<button class="btn secondary" data-admin-page="'+(data.page+1)+'">'+e(t.next)+'</button>':'')+'</div>';
+   (data.members.length?'<ul class="admin-members">'+data.members.map(m=>'<li><strong>'+e(m.displayName+(m.ownerRecord===true?(lang==='th'?' (ไม่รวมในสถิติ)':lang==='en'?' (excluded from statistics)':' (통계 제외)'):''))+'</strong><span>'+e(lv[m.level]||m.level)+'</span><span>'+e(m.tracks.map(x=>tracks[x]||x).join(' · '))+'</span><span>'+e(date(m.createdAt))+(m.mentorInterest?' · '+e(t.interest):'')+'</span><span class="small admin-member-progress">'+e((RTA_STATS_COPY[lang]||RTA_STATS_COPY.ko).memberRow(m.learning.assigned,m.learning.done,m.learning.courses))+'</span></li>').join('')+'</ul>':'<p>'+e(t.empty)+'</p>')+
+   '<div class="actions">'+(data.page>1?'<button class="btn secondary" data-admin-page="'+(data.page-1)+'">'+e(t.prev)+'</button>':'')+(data.page*data.pageSize<(data.rosterTotal??count.total)?'<button class="btn secondary" data-admin-page="'+(data.page+1)+'">'+e(t.next)+'</button>':'')+'</div>';
    rtaAdminUsage(panel.querySelector('#rta-admin-usage'),lang);
    panel.querySelectorAll('[data-admin-page]').forEach(b=>b.addEventListener('click',()=>load(Number(b.dataset.adminPage))));
   }catch{
@@ -298,7 +298,7 @@ function rtaAdminUsage(root,lang){
    const data=await response.json();if(!root.isConnected||token!==revision)return;
    const all=data.daily,today=all.at(-1),total=key=>all.reduce((sum,d)=>sum+d[key],0),m=data.matching,p=data.progress;
    content.innerHTML=cards([[t.browser,num(today.browsers)],[t.views,num(total("views"))],[t.lessons,num(total("lessonViews"))],[t.signups,num(total("signups"))]])+
-    '<p class="small muted">'+e((data.since?t.since(data.since):t.none)+" "+t.note)+'</p>'+
+    '<p class="small muted">'+e((data.since?t.since(data.since):t.none)+" "+t.note+(data.ownerExcluded===true?(lang==="th"?" ไม่รวมบัญชีผู้ดูแลเองและการใช้งานใหม่จากเบราว์เซอร์ที่ตรวจพบว่าเป็นของผู้ดูแล สถิติการเข้าชมแบบไม่ระบุตัวตนก่อนหน้านี้ไม่สามารถแยกออกได้":lang==="en"?" The owner account and new activity from verified owner browsers are excluded. Historical anonymous visit totals cannot be adjusted by account.":" 운영자 본인 계정과 확인된 운영자 브라우저의 새 이용은 제외합니다. 이전 익명 방문 집계는 본인 이용을 구분할 수 없어 변경하지 않습니다."):""))+'</p>'+
     '<details open><summary>'+e(t.trend)+'</summary><div class="usage-table-wrap"><table class="usage-table"><thead><tr>'+[t.date,t.visitors,t.viewCol,t.lessonCol,t.signupCol].map(x=>'<th scope="col">'+e(x)+'</th>').join('')+'</tr></thead><tbody>'+all.slice().reverse().map(d=>{
      const n=k=>data.since&&d.day>=data.since?num(d[k]):"—";
      return '<tr><th scope="row">'+e(date(d.day))+'</th>'+[n("browsers"),n("views"),n("lessonViews"),num(d.signups)].map(v=>'<td>'+e(v)+'</td>').join('')+'</tr>';
