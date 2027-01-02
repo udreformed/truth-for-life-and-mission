@@ -32,7 +32,11 @@
 #owner-hub .hub-overview-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center}
 #owner-hub .hub-overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 #owner-hub .hub-overview-grid h4{margin:0 0 10px;font-size:17px}
-#owner-hub .hub-overview-title{display:flex;align-items:center;gap:8px}
+#owner-hub .hub-overview-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
+#owner-hub .hub-overview-heading .hub-overview-title{display:flex;align-items:center;gap:8px;min-width:0;flex:1;margin:0}
+.admin-return-link{color:#26466b;text-decoration:underline;text-underline-offset:2px;font-size:13px;white-space:nowrap;flex:none}
+.admin-return-link:hover{color:#16334f}
+.admin-return-link:focus-visible{outline:2px solid #9b6e32;outline-offset:3px}
 #owner-hub .hub-overview-title img{width:24px;height:24px;object-fit:contain;flex:none}
 #owner-hub .hub-overview-title span{min-width:0;overflow-wrap:anywhere}
 #owner-hub .hub-overview-grid .hub-metrics strong{font-size:20px}

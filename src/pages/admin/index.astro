@@ -19,13 +19,10 @@ Astro.response.headers.set("X-Robots-Tag", "noindex,nofollow,noarchive");
     <meta name="robots" content="noindex,nofollow" />
     <title>관리자 · Truth for Life and Mission</title>
     <style is:global>
-      #admin-return { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:8px; max-width:100%; }
-      #admin-return .button { min-width:0; min-height:36px; padding:6px 8px; font-size:13px; justify-content:center; white-space:nowrap; gap:5px; text-align:center; }
-      #admin-return img { width:18px; height:18px; flex:none; object-fit:contain; }
-      @media(max-width:420px) {
-        #admin-return { flex:1 0 100%; gap:5px; }
-        #admin-return .button { padding:6px 3px; font-size:11px; flex-direction:column; gap:3px; white-space:normal; line-height:1.25; }
-      }
+      #admin-return { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px 12px; margin-top:8px; max-width:100%; }
+      #admin-return[hidden] { display:none; }
+      #admin-return .admin-return-link { font-size:13px; white-space:nowrap; }
+      @media(max-width:420px) { #admin-return { justify-content:flex-start; } }
     </style>
   </head>
   <body>
@@ -40,9 +37,9 @@ Astro.response.headers.set("X-Robots-Tag", "noindex,nofollow,noarchive");
           <button id="retry-access" class="button secondary hidden" type="button" style="margin-left:8px">다시 확인</button>
           <button id="logout" class="button secondary hidden" type="button" style="margin-left:8px">로그아웃</button>
           <nav id="admin-return" aria-label="사이트로 돌아가기" data-return-key={returnEntry.key} data-return-path={returnEntry.path ?? ""} data-return-valid={returnEntry.valid ? "1" : "0"}>
-            <a class="button secondary" href={tflmReturn.href} data-return-site="tflm"><img src="/favicon-32x32-20260815.png" alt="" width="18" height="18" /><span>TFLM으로 돌아가기</span></a>
-            <a class="button secondary" href={readingReturn.href} data-return-site="313"><img src="/admin-return-icons/313.png" alt="" width="18" height="18" /><span>313으로 돌아가기</span></a>
-            <a class="button secondary" href={rtaReturn.href} data-return-site="rta"><img src="/admin-return-icons/rta.png" alt="" width="18" height="18" /><span>RTA로 돌아가기</span></a>
+            <a class="admin-return-link" href={tflmReturn.href} data-return-site="tflm" aria-label="TFLM으로 돌아가기">TFLM으로 돌아가기</a>
+            <a class="admin-return-link" href={readingReturn.href} data-return-site="313" aria-label="313으로 돌아가기">313으로 돌아가기</a>
+            <a class="admin-return-link" href={rtaReturn.href} data-return-site="rta" aria-label="RTA로 돌아가기">RTA로 돌아가기</a>
           </nav>
           <script is:inline>
             document.getElementById("admin-return").dataset.returnCallback = /^(?:#owner-device=1(?:&|$)|#hub-connect=(?:313|rta)(?:&|$))/.test(location.hash) ? "1" : "0";
@@ -64,11 +61,13 @@ Astro.response.headers.set("X-Robots-Tag", "noindex,nofollow,noarchive");
                   sessionStorage.removeItem(storeKey);
                 }
               } catch {}
-              const tflm = returns.querySelector<HTMLAnchorElement>('[data-return-site="tflm"]');
+              const tflm = document.querySelector<HTMLAnchorElement>('a[data-return-site="tflm"]');
               if (tflm) tflm.href = selected.key.startsWith("tflm-") ? selected.href : resolveAdminReturn(null, null).href;
-              for (const link of returns.querySelectorAll("a[data-return-site]")) {
-                link.addEventListener("click", () => { try { sessionStorage.removeItem(storeKey); } catch {} });
-              }
+              document.addEventListener("click", (event) => {
+                if (event.target instanceof Element && event.target.closest("a[data-return-site]")) {
+                  try { sessionStorage.removeItem(storeKey); } catch {}
+                }
+              });
             }
           </script>
         </div>
