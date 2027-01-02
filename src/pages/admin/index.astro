@@ -2,6 +2,9 @@
 import "../../styles/global.css";
 import { resolveAdminReturn } from "../../lib/admin-return.mjs";
 const returnEntry = resolveAdminReturn(Astro.url.searchParams.get("from"), Astro.url.searchParams.get("return"));
+const tflmReturn = returnEntry.key.startsWith("tflm-") ? returnEntry : resolveAdminReturn(null, null);
+const readingReturn = resolveAdminReturn("313-ko", null);
+const rtaReturn = resolveAdminReturn("rta", null);
 Astro.response.headers.set("Cache-Control", "private, no-store, max-age=0");
 Astro.response.headers.set("X-Frame-Options", "DENY");
 Astro.response.headers.set("Referrer-Policy", "no-referrer");
@@ -15,6 +18,15 @@ Astro.response.headers.set("X-Robots-Tag", "noindex,nofollow,noarchive");
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex,nofollow" />
     <title>관리자 · Truth for Life and Mission</title>
+    <style is:global>
+      #admin-return { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:8px; max-width:100%; }
+      #admin-return .button { min-width:0; min-height:36px; padding:6px 8px; font-size:13px; justify-content:center; white-space:nowrap; gap:5px; text-align:center; }
+      #admin-return img { width:18px; height:18px; flex:none; object-fit:contain; }
+      @media(max-width:420px) {
+        #admin-return { flex:1 0 100%; gap:5px; }
+        #admin-return .button { padding:6px 3px; font-size:11px; flex-direction:column; gap:3px; white-space:normal; line-height:1.25; }
+      }
+    </style>
   </head>
   <body>
     <main class="admin-shell">
@@ -27,30 +39,36 @@ Astro.response.headers.set("X-Robots-Tag", "noindex,nofollow,noarchive");
           <span id="identity" class="status">접속 권한 확인 중…</span>
           <button id="retry-access" class="button secondary hidden" type="button" style="margin-left:8px">다시 확인</button>
           <button id="logout" class="button secondary hidden" type="button" style="margin-left:8px">로그아웃</button>
-          <a id="admin-return" class="button secondary" href={returnEntry.href} data-return-key={returnEntry.key} data-return-path={returnEntry.path ?? ""} data-return-valid={returnEntry.valid ? "1" : "0"} style="margin-left:8px">{returnEntry.label}</a>
+          <nav id="admin-return" aria-label="사이트로 돌아가기" data-return-key={returnEntry.key} data-return-path={returnEntry.path ?? ""} data-return-valid={returnEntry.valid ? "1" : "0"}>
+            <a class="button secondary" href={tflmReturn.href} data-return-site="tflm"><img src="/favicon-32x32-20260815.png" alt="" width="18" height="18" /><span>TFLM으로 돌아가기</span></a>
+            <a class="button secondary" href={readingReturn.href} data-return-site="313"><img src="/admin-return-icons/313.png" alt="" width="18" height="18" /><span>313으로 돌아가기</span></a>
+            <a class="button secondary" href={rtaReturn.href} data-return-site="rta"><img src="/admin-return-icons/rta.png" alt="" width="18" height="18" /><span>RTA로 돌아가기</span></a>
+          </nav>
           <script is:inline>
             document.getElementById("admin-return").dataset.returnCallback = /^(?:#owner-device=1(?:&|$)|#hub-connect=(?:313|rta)(?:&|$))/.test(location.hash) ? "1" : "0";
           </script>
           <script>
             import { resolveAdminReturn } from "../../lib/admin-return.mjs";
-            const link = document.getElementById("admin-return") as HTMLAnchorElement | null;
-            if (link) {
+            const returns = document.getElementById("admin-return");
+            if (returns) {
               const storeKey = "ulm-admin-return-v1";
-              let selected = resolveAdminReturn(link.dataset.returnKey, link.dataset.returnPath);
+              let selected = resolveAdminReturn(returns.dataset.returnKey, returns.dataset.returnPath);
               try {
-                const incoming = link.dataset.returnValid === "1";
+                const incoming = returns.dataset.returnValid === "1";
                 if (incoming) {
                   sessionStorage.setItem(storeKey, JSON.stringify({ from: selected.key, path: selected.path }));
-                } else if (link.dataset.returnCallback === "1" || performance.getEntriesByType("navigation").some(e => (e as PerformanceNavigationTiming).type === "reload")) {
+                } else if (returns.dataset.returnCallback === "1" || performance.getEntriesByType("navigation").some(e => (e as PerformanceNavigationTiming).type === "reload")) {
                   const saved = JSON.parse(sessionStorage.getItem(storeKey) || "null");
                   selected = resolveAdminReturn(saved?.from, saved?.path);
                 } else {
                   sessionStorage.removeItem(storeKey);
                 }
               } catch {}
-              link.href = selected.href;
-              link.textContent = selected.label;
-              link.addEventListener("click", () => { try { sessionStorage.removeItem(storeKey); } catch {} });
+              const tflm = returns.querySelector<HTMLAnchorElement>('[data-return-site="tflm"]');
+              if (tflm) tflm.href = selected.key.startsWith("tflm-") ? selected.href : resolveAdminReturn(null, null).href;
+              for (const link of returns.querySelectorAll("a[data-return-site]")) {
+                link.addEventListener("click", () => { try { sessionStorage.removeItem(storeKey); } catch {} });
+              }
             }
           </script>
         </div>
@@ -273,11 +291,25 @@ Astro.response.headers.set("X-Robots-Tag", "noindex,nofollow,noarchive");
         return data;
       }
 
-      function notify(text, isError = false) {
+      let messageRevision = 0;
+      function notify(text, isError = false, kind = "") {
+        const revision = ++messageRevision;
+        message.dataset.kind = kind;
         message.textContent = text;
         message.classList.toggle("error", isError);
         message.classList.remove("hidden");
-        if (!isError) setTimeout(() => message.classList.add("hidden"), 4000);
+        if (!isError) setTimeout(() => {
+          if (revision === messageRevision) message.classList.add("hidden");
+        }, 4000);
+      }
+
+      function clearRecoveredAuthNotice() {
+        if (message.dataset.kind !== "auth401") return;
+        ++messageRevision;
+        delete message.dataset.kind;
+        message.textContent = "";
+        message.classList.remove("error");
+        message.classList.add("hidden");
       }
 
       async function loadResources() {
@@ -295,6 +327,8 @@ Astro.response.headers.set("X-Robots-Tag", "noindex,nofollow,noarchive");
           adminLogin.classList.add("hidden");
           if (!localMode) logoutButton.classList.remove("hidden");
           renderList();
+          // A successful server-verified admin response supersedes only the previous 401.
+          clearRecoveredAuthNotice();
         } catch (error) {
           workspace.classList.add("hidden");
           delete document.querySelector("#owner-hub").dataset.verified;window.dispatchEvent(new Event("owner-hub-clear"));
@@ -303,8 +337,8 @@ Astro.response.headers.set("X-Robots-Tag", "noindex,nofollow,noarchive");
           identity.textContent = needsLogin ? "로그인 필요" : "접속 확인 실패";
           if (!localMode) adminLogin.classList.toggle("hidden", !needsLogin);
           if (!needsLogin) retryAccess.classList.remove("hidden");
+          notify(needsLogin ? "관리자 인증이 필요합니다." : "접속 권한 확인 중 문제가 발생했습니다. 다시 확인해 주세요.", true, needsLogin ? "auth401" : "");
           if (needsLogin && !localMode) window.dispatchEvent(new Event("owner-device-reauth"));
-          notify(needsLogin ? "관리자 인증이 필요합니다." : "접속 권한 확인 중 문제가 발생했습니다. 다시 확인해 주세요.", true);
         }
       }
 
