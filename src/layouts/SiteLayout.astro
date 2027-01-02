@@ -4,6 +4,7 @@ import type { Language } from "../lib/i18n";
 import { copy } from "../lib/i18n";
 import { authenticateRequest } from "../lib/auth";
 import { bindings } from "../lib/cloudflare";
+import { adminEntryHref, ownerLinkAuthHint } from "../lib/admin-return.mjs";
 
 interface Props {
   lang: Language;
@@ -18,8 +19,8 @@ const t = copy[lang];
 // The link is rendered only after the site's existing authenticated owner
 // session is verified. Never use a client-side flag or expose the owner badge
 // in an anonymous response.
-const authHint = /(?:^|;\s*)tflm_admin_session=/.test(Astro.request.headers.get("cookie") ?? "") ||
-  !!Astro.request.headers.get("cf-access-jwt-assertion");
+const authHint = ownerLinkAuthHint(Astro.request.headers.get("cookie"), Astro.request.headers.get("cf-access-jwt-assertion"));
+const ownerAdminHref = adminEntryHref(lang, Astro.url.pathname);
 let showOwnerAdminLink = false;
 Astro.response.headers.append("Vary", "Cookie, Cf-Access-Jwt-Assertion");
 if (authHint) {
@@ -182,12 +183,12 @@ const languageHref = (code: Language) => {
       {isCompactReadingFooter ? (
         <Fragment>
           <a class="reading45-recommendation-link" href={reading45Recommendation} target="_blank" rel="noopener noreferrer">추천사이트</a>
-          {showOwnerAdminLink && <a href="/admin/" style="text-decoration:underline;text-underline-offset:3px">관리자 화면</a>}
+          {showOwnerAdminLink && <a href={ownerAdminHref} style="text-decoration:underline;text-underline-offset:3px">관리자 화면</a>}
         </Fragment>
       ) : (
         <Fragment>
       <div class="footer-links">
-        {showOwnerAdminLink && <a href="/admin/" style="text-decoration:underline;text-underline-offset:3px">관리자 화면</a>}
+        {showOwnerAdminLink && <a href={ownerAdminHref} style="text-decoration:underline;text-underline-offset:3px">관리자 화면</a>}
         <a class="footer-about-link" href={`/${lang}/about/`}>{footerInfoCopy[lang].about}</a>
         <a href={`/${lang}/privacy/`}>{footerInfoCopy[lang].privacy}</a>
         <a href={`/${lang}/terms/`}>{footerInfoCopy[lang].terms}</a>
