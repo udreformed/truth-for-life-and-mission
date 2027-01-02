@@ -27,7 +27,9 @@ Astro.response.headers.set("X-Robots-Tag", "noindex,nofollow,noarchive");
       #hub-overview-context { font-size:14px; color:var(--muted); white-space:nowrap; }
       .admin-top .admin-controls { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:6px 10px; min-width:0; }
       .admin-top .admin-controls .button { min-height:34px; padding:6px 10px; font-size:13px; margin-left:0 !important; white-space:nowrap; }
-      .admin-top .admin-controls .status { font-size:13px; overflow-wrap:anywhere; min-width:0; }
+      .admin-account-footer { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:6px 10px; margin-top:16px; }
+      .admin-account-footer .status { font-size:13px; overflow-wrap:anywhere; min-width:0; max-width:100%; }
+      .admin-account-footer .button { min-height:34px; padding:6px 10px; font-size:13px; white-space:nowrap; }
       .admin-top [hidden] { display:none; }
       @media(max-width:760px) {
         .admin-shell { padding-top:12px; }
@@ -52,9 +54,7 @@ Astro.response.headers.set("X-Robots-Tag", "noindex,nofollow,noarchive");
         </div>
         <div class="admin-controls">
           <button type="button" id="hub-overview-refresh" class="button secondary" hidden>전체 새로고침</button>
-          <span id="identity" class="status">접속 권한 확인 중…</span>
           <button id="retry-access" class="button secondary hidden" type="button" style="margin-left:8px">다시 확인</button>
-          <button id="logout" class="button secondary hidden" type="button" style="margin-left:8px">로그아웃</button>
           <nav id="admin-return" aria-label="사이트로 돌아가기" data-return-key={returnEntry.key} data-return-path={returnEntry.path ?? ""} data-return-valid={returnEntry.valid ? "1" : "0"}>
             <a class="admin-return-link" href={tflmReturn.href} data-return-site="tflm" aria-label="TFLM으로 돌아가기">TFLM으로 돌아가기</a>
             <a class="admin-return-link" href={readingReturn.href} data-return-site="313" aria-label="313으로 돌아가기">313으로 돌아가기</a>
@@ -139,14 +139,9 @@ Astro.response.headers.set("X-Robots-Tag", "noindex,nofollow,noarchive");
             <section class="hub-card" data-hub-overview="313" aria-label="313 주요 현황"></section>
           </div>
         </section>
-        <nav class="hub-tabs" aria-label="필요한 상세 관리 열기">
-          <button type="button" data-hub-tab="statistics" aria-selected="false">TFLM · 이용 통계</button>
-          <button type="button" data-hub-tab="rta" aria-selected="false">RTA · 회원·학습 관리</button>
-          <button type="button" data-hub-tab="313" aria-selected="false">313 · 통독 관리</button>
-        </nav>
-        <section data-hub-panel="statistics" class="hub-panel" hidden><h3>TFLM 방문 통계</h3><div data-hub-content="statistics"></div></section>
-        <section data-hub-panel="rta" class="hub-panel" hidden><h3>RTA 관리자</h3><div data-hub-content="rta"></div></section>
-        <section data-hub-panel="313" class="hub-panel" hidden><h3>313 통독 관리자</h3><div data-hub-content="313"></div></section>
+        <section id="hub-detail-statistics" data-hub-panel="statistics" class="hub-panel" hidden><h3>TFLM 방문 통계</h3><div data-hub-content="statistics"></div></section>
+        <section id="hub-detail-rta" data-hub-panel="rta" class="hub-panel" hidden><h3>RTA 관리자</h3><div data-hub-content="rta"></div></section>
+        <section id="hub-detail-313" data-hub-panel="313" class="hub-panel" hidden><h3>313 통독 관리자</h3><div data-hub-content="313"></div></section>
       </section>
       <div id="workspace" class="admin-grid hidden">
         <section class="panel">
@@ -261,6 +256,10 @@ Astro.response.headers.set("X-Robots-Tag", "noindex,nofollow,noarchive");
           <div id="resource-list" class="admin-list"></div>
         </section>
       </div>
+      <footer class="admin-account-footer" aria-label="관리자 계정">
+        <span id="identity" class="status">접속 권한 확인 중…</span>
+        <button id="logout" class="button secondary hidden" type="button">로그아웃</button>
+      </footer>
     </main>
 
     <script>

@@ -31,6 +31,12 @@
 
 #owner-hub .hub-overview-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center}
 #owner-hub .hub-overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#owner-hub .hub-overview-grid>.hub-card{position:relative;border-color:#c9d3e0;transition:border-color .15s ease,box-shadow .15s ease}
+#owner-hub .hub-overview-grid>.hub-card:hover,#owner-hub .hub-overview-grid>.hub-card[data-overview-selected=true]{border-color:#53769d;box-shadow:inset 0 0 0 1px #53769d}
+#owner-hub .hub-card-hit{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;margin:0;background:transparent;box-shadow:none;cursor:pointer;z-index:1}
+#owner-hub .hub-card-hit:focus-visible{outline:3px solid #9b6e32;outline-offset:2px}
+#owner-hub .hub-overview-grid .admin-return-link,#owner-hub .hub-overview-grid .button{position:relative;z-index:2}
+#owner-hub .hub-panel{margin-top:14px;scroll-margin-top:12px}
 #owner-hub .hub-overview-grid h4{margin:0 0 10px;font-size:17px}
 #owner-hub .hub-overview-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
 #owner-hub .hub-overview-heading .hub-overview-title{display:flex;align-items:center;gap:8px;min-width:0;flex:1;margin:0}
